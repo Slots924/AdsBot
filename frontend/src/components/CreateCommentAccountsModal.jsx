@@ -1,18 +1,21 @@
-import { useEffect, useState } from "react";
-import { FolderOpen, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { FolderOpen, LoaderCircle, X } from "lucide-react";
 
 import GeoSelect from "./GeoSelect.jsx";
 import AccountCreationType from "./AccountCreationType.jsx";
+import SemiautomaticAccountSetupModal from "./SemiautomaticAccountSetupModal.jsx";
 import { errorDetails, unwrap } from "../lib/api.js";
 
 
 export default function CreateCommentAccountsModal({
     profiles,
+    semiautomaticProfiles = profiles,
     settings,
     lastPhotosDirectory = "",
     onPhotosDirectoryChange = () => {},
     onClose,
     onQueued,
+    onSemiautomaticClose = onClose,
     onError,
 }) {
     const [countries, setCountries] = useState([]);
@@ -40,11 +43,15 @@ export default function CreateCommentAccountsModal({
         },
     });
     const [saving, setSaving] = useState(false);
+    const [session, setSession] = useState(null);
+    const submitting = useRef(false);
     const geo = String(draft.geo ?? "").trim().toUpperCase();
     const maleCount = Number(draft.maleCount);
     const femaleCount = Number(draft.femaleCount);
     const isAutoupload = draft.creationType === "autoupload";
-    const needsPhotos = draft.operations.changeAvatar
+    const isSemiautomatic = draft.creationType === "semiautomatic";
+    const quotaExceedsSelection = isSemiautomatic && maleCount + femaleCount > profiles.length;
+    const needsPhotos = isSemiautomatic || draft.operations.changeAvatar
         || draft.operations.changeCover
         || draft.operations.publishPosts;
     const canSubmit = /^[A-Z]{2}$/.test(geo)
@@ -53,6 +60,7 @@ export default function CreateCommentAccountsModal({
         && maleCount >= 0
         && femaleCount >= 0
         && maleCount + femaleCount > 0
+        && !quotaExceedsSelection
         && (!needsPhotos || draft.photosDirectory)
         && (!isAutoupload || (draft.actionDelaySeconds !== "" && Number.isFinite(Number(draft.actionDelaySeconds))
             && Number(draft.actionDelaySeconds) >= 0 && Number(draft.actionDelaySeconds) <= 86400));
@@ -90,11 +98,11 @@ export default function CreateCommentAccountsModal({
 
     const submit = async (event) => {
         event.preventDefault();
-        if (!canSubmit) return;
+        if (!canSubmit || submitting.current) return;
+        submitting.current = true;
         setSaving(true);
         try {
-            onQueued(await unwrap(window.adsBot.runCommentAccountSetup({
-                profileNos: profiles.map((item) => item.profileNo),
+            const setup = {
                 geo,
                 namesGeo: draft.namesGeo || geo,
                 companiesGeo: draft.companiesGeo || geo,
@@ -104,6 +112,17 @@ export default function CreateCommentAccountsModal({
                 femaleCount,
                 photosDirectory: draft.photosDirectory,
                 profileNameNote: draft.profileNameNote.trim(),
+            };
+            if (isSemiautomatic) {
+                const result = await unwrap(window.adsBot.semiautomaticAccountSetupAction("prepare", {
+                    ...setup, profiles: semiautomaticProfiles.map(({ profileNo, name }) => ({ profileNo, name })),
+                }));
+                setSession(result.session);
+                return;
+            }
+            onQueued(await unwrap(window.adsBot.runCommentAccountSetup({
+                ...setup,
+                profileNos: profiles.map((item) => item.profileNo),
                 creationType: draft.creationType,
                 actionDelaySeconds: Number(draft.actionDelaySeconds),
                 checkGender: draft.checkGender,
@@ -115,14 +134,17 @@ export default function CreateCommentAccountsModal({
         } catch (error) {
             onError(errorDetails(error));
         } finally {
+            submitting.current = false;
             setSaving(false);
         }
     };
 
+    if (session) return <SemiautomaticAccountSetupModal initialSession={session} onClose={onSemiautomaticClose} />;
+
     return (
         <div className="overlay">
             <form className="modal action-modal account-setup-modal" onSubmit={submit}>
-                <button type="button" className="modal-close" onClick={onClose}>
+                <button type="button" className="modal-close" disabled={saving} onClick={onClose}>
                     <X size={17} />
                 </button>
                 <span className="eyebrow">AdsPower setup</span>
@@ -140,7 +162,7 @@ export default function CreateCommentAccountsModal({
                 <fieldset className="account-creation-choice">
                     <legend>Тип створення</legend>
                     <div className="account-creation-options">
-                        {["ui", "api", "autoupload"].map(type => <label key={type}
+                        {["ui", "api", "autoupload", "semiautomatic"].map(type => <label key={type}
                             className={`account-creation-option account-creation-option-${type} ${draft.creationType === type ? "selected" : ""}`}>
                             <input type="radio" name="creationType" value={type} checked={draft.creationType === type}
                                 onChange={() => setDraft(current => ({ ...current, creationType: type }))} />
@@ -193,9 +215,10 @@ export default function CreateCommentAccountsModal({
                         />
                     </label>
                 </div>
+                {quotaExceedsSelection && <small className="settings-hint">Кількість акаунтів перевищує кількість вибраних профілів.</small>}
                 <details className="account-setup-advanced">
                     <summary>Розширені налаштування</summary>
-                    <section className="account-setup-operations">
+                    {!isSemiautomatic && <section className="account-setup-operations">
                         <strong>Дії над Facebook-профілем</strong>
                         <label className="checkbox-line compact"><input type="checkbox" checked={draft.checkGender} onChange={(event) => setDraft((current) => ({ ...current, checkGender: event.target.checked }))} /><span>Перевіряти стать</span></label>
                         <small className="settings-hint">Увімкнено — пропускати акаунти з тегом Man або Woman. Вимкнено — доробляти їх зі збереженням статі; вкажіть відповідну кількість чоловічих і жіночих акаунтів.</small>
@@ -206,24 +229,24 @@ export default function CreateCommentAccountsModal({
                         <label className="checkbox-line compact"><input type="checkbox" checked={draft.operations.publishPosts} onChange={(event) => setOperation("publishPosts", event.target.checked)} /><span>Опублікувати фото-пости</span></label>
                         <label className="checkbox-line compact"><input type="checkbox" checked={draft.operations.fillAbout} onChange={(event) => setOperation("fillAbout", event.target.checked)} /><span>Заповнити інформацію About</span></label>
                         <label className="checkbox-line compact"><input type="checkbox" checked={draft.operations.deleteBio} disabled={!draft.operations.fillAbout} onChange={(event) => setOperation("deleteBio", event.target.checked)} /><span>Видалити bio</span></label>
-                    </section>
+                    </section>}
                     <p className="settings-hint">Якщо поле країни не вибране, використовується цільова країна.</p>
                     <div className="form-grid">
                         <label className="field">
                             <span>Імена</span>
-                            <GeoSelect disabled={!draft.operations.changeName} layout="list" countries={countries} value={draft.namesGeo} placeholder={geo || "Як цільова країна"} ariaLabel="Країна для імен" onChange={(value) => setDraft((current) => ({ ...current, namesGeo: value }))} />
+                            <GeoSelect disabled={!isSemiautomatic && !draft.operations.changeName} layout="list" countries={countries} value={draft.namesGeo} placeholder={geo || "Як цільова країна"} ariaLabel="Країна для імен" onChange={(value) => setDraft((current) => ({ ...current, namesGeo: value }))} />
                         </label>
                         <label className="field">
                             <span>Компанії</span>
-                            <GeoSelect disabled={!draft.operations.fillAbout} layout="list" countries={countries} value={draft.companiesGeo} placeholder={geo || "Як цільова країна"} ariaLabel="Країна для компаній" onChange={(value) => setDraft((current) => ({ ...current, companiesGeo: value }))} />
+                            <GeoSelect disabled={!isSemiautomatic && !draft.operations.fillAbout} layout="list" countries={countries} value={draft.companiesGeo} placeholder={geo || "Як цільова країна"} ariaLabel="Країна для компаній" onChange={(value) => setDraft((current) => ({ ...current, companiesGeo: value }))} />
                         </label>
                         <label className="field">
                             <span>Професії</span>
-                            <GeoSelect disabled={!draft.operations.fillAbout} layout="list" countries={countries} value={draft.professionsGeo} placeholder={geo || "Як цільова країна"} ariaLabel="Країна для професій" onChange={(value) => setDraft((current) => ({ ...current, professionsGeo: value }))} />
+                            <GeoSelect disabled={!isSemiautomatic && !draft.operations.fillAbout} layout="list" countries={countries} value={draft.professionsGeo} placeholder={geo || "Як цільова країна"} ariaLabel="Країна для професій" onChange={(value) => setDraft((current) => ({ ...current, professionsGeo: value }))} />
                         </label>
                         <label className="field">
                             <span>Навчання</span>
-                            <GeoSelect disabled={!draft.operations.fillAbout} layout="list" countries={countries} value={draft.universitiesGeo} placeholder={geo || "Як цільова країна"} ariaLabel="Країна для навчання" onChange={(value) => setDraft((current) => ({ ...current, universitiesGeo: value }))} />
+                            <GeoSelect disabled={!isSemiautomatic && !draft.operations.fillAbout} layout="list" countries={countries} value={draft.universitiesGeo} placeholder={geo || "Як цільова країна"} ariaLabel="Країна для навчання" onChange={(value) => setDraft((current) => ({ ...current, universitiesGeo: value }))} />
                         </label>
                     </div>
                 </details>
@@ -268,11 +291,12 @@ export default function CreateCommentAccountsModal({
                     </small>
                 </label>
                 <div className="form-actions">
-                    <button type="button" className="secondary-button" onClick={onClose}>
+                    <button type="button" className="secondary-button" disabled={saving} onClick={onClose}>
                         Скасувати
                     </button>
                     <button className="primary-button" disabled={!canSubmit || saving}>
-                        У чергу
+                        {saving && <LoaderCircle size={15} className="semi-setup-spinner" />}
+                        {isSemiautomatic ? "Відкрити робоче вікно" : "У чергу"}
                     </button>
                 </div>
             </form>

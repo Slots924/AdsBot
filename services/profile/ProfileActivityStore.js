@@ -264,6 +264,17 @@ export default class ProfileActivityStore {
         return true;
     }
 
+    async clearBanned(profileNo) {
+        const normalizedProfileNo = normalizeProfileNo(profileNo);
+        if (!normalizedProfileNo) return false;
+        await this.initialize();
+        const result = this.db.prepare(`
+            UPDATE profile_activity SET is_banned = 0, banned_at = NULL, updated_at = ?
+            WHERE profile_no = ? AND is_banned = 1
+        `).run(new Date().toISOString(), normalizedProfileNo);
+        return result.changes > 0;
+    }
+
 
     async list({ bannedOnly = true, sortByDate = true, page = 1, pageSize = 50,
         includedAccountTypes = accountTypes, comparisonDateFrom, comparisonDateTo } = {}) {

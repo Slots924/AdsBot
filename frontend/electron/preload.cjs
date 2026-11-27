@@ -220,6 +220,8 @@ contextBridge.exposeInMainWorld("adsBot", {
         ipcRenderer.invoke("selected-profile-comments:run", options),
     runCommentAccountSetup: (options) =>
         ipcRenderer.invoke("account-setup:run", options),
+    semiautomaticAccountSetupAction: (action, input = {}) =>
+        ipcRenderer.invoke("semiautomatic-account-setup:action", { ...input, action }),
     runCommentReactions: (options) =>
         ipcRenderer.invoke("comment-reactions:run", options),
     checkCommentAccounts: (options) =>

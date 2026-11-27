@@ -352,23 +352,53 @@ export default class AdsBotGuiService {
 
 
     async openAdsPowerProfile(profileNo, { windowSize = null, restoreLastOpenedTabs = true, openUrl = "" } = {}) {
+        const opened = await this.openAdsPowerProfilePage(profileNo, { windowSize, restoreLastOpenedTabs, openUrl });
+        await opened.browser?.disconnect();
+        return { isOpen: true };
+    }
+
+
+    async openAdsPowerProfilePage(profileNo, { windowSize = null, restoreLastOpenedTabs = true, openUrl = "", onStarted } = {}) {
         const browserData = await this.adsPower.openProfile(profileNo, {
             browserMode: "visible",
             restoreLastOpenedTabs,
             proxyDetection: true,
             ...(windowSize ? { launchArgs: [`--window-size=${windowSize.width},${windowSize.height}`] } : {}),
         });
-        if (openUrl) {
-            const browser = await puppeteer.connect({ browserWSEndpoint: browserData.ws.puppeteer, defaultViewport: null });
+        onStarted?.();
+        if (!openUrl) return {};
+
+        const browser = await puppeteer.connect({ browserWSEndpoint: browserData.ws.puppeteer, defaultViewport: null });
+        try {
+            const page = await this.navigateAdsPowerProfilePage(browser, null, openUrl);
+            return { browser, page };
+        } catch (error) {
+            await browser.disconnect();
+            throw error;
+        }
+    }
+
+
+    async navigateAdsPowerProfilePage(browser, currentPage, url) {
+        const navigate = async (page) => {
+            await page.goto(url, { waitUntil: "domcontentloaded", timeout: 60000 });
+            await page.bringToFront();
+            return page;
+        };
+        if (currentPage && !currentPage.isClosed()) {
             try {
-                const page = await browser.newPage();
-                await page.goto(openUrl, { waitUntil: "domcontentloaded", timeout: 60000 });
-                await page.bringToFront();
-            } finally {
-                await browser.disconnect();
+                return await navigate(currentPage);
+            } catch (error) {
+                if (!browser.connected) throw error;
             }
         }
-        return { isOpen: true };
+        const page = await browser.newPage();
+        try {
+            return await navigate(page);
+        } catch (error) {
+            await page.close().catch(() => {});
+            throw error;
+        }
     }
 
 

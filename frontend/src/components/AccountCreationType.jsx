@@ -1,9 +1,10 @@
-import { MousePointer2, Code2, Zap, Diamond, Hexagon } from "lucide-react";
+import { MousePointer2, Code2, Zap, SlidersHorizontal, Diamond, Hexagon } from "lucide-react";
 
 export const accountCreationTypes = {
     ui: { label: "ЮА", icon: MousePointer2 },
     api: { label: "API", icon: Code2 },
     autoupload: { label: "Автоаплоад", icon: Zap },
+    semiautomatic: { label: "Напівавтомат", icon: SlidersHorizontal },
     reserved4: { label: "Тип 4", icon: Diamond },
     reserved5: { label: "Тип 5", icon: Hexagon },
 };

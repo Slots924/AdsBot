@@ -4,6 +4,7 @@ import { isUnavailableCampaign, clearUnavailableCampaignStatistics, visibleCampa
 import { readdir, readFile, stat } from "node:fs/promises";
 import registerFarmIpcHandlers from "./registerFarmIpcHandlers.js";
 import ManualCommentSessionManager from "../../services/gui/ManualCommentSessionManager.js";
+import SemiautomaticAccountSetupSession from "../../services/gui/SemiautomaticAccountSetupSession.js";
 import path from "node:path";
 
 import { appPaths } from "./paths.js";
@@ -222,6 +223,10 @@ export default function registerIpcHandlers({
         guiService, activityStore: profileActivityStore, copyText,
     });
     ipcMain.handle("manual-comments:action", safeHandler(({ action, ...input }) => manualComments.execute(action, input)));
+    const semiautomaticSetup = new SemiautomaticAccountSetupSession({ guiService, copyText, profileActivityStore });
+    ipcMain.handle("semiautomatic-account-setup:action", safeHandler(
+        ({ action, ...input }) => semiautomaticSetup.execute(action, input)
+    ));
     const spendServer = new SpendServerService({ file: appPaths.spendServerSettings, accountManager: facebookAccountManager });
     const withSpendStatus = async (account) => account.kind === "api" && account.tokenMode === "afp"
         ? { ...account, spendServer: await spendServer.status(account.accountKey) } : account;
@@ -3626,6 +3631,8 @@ export default function registerIpcHandlers({
             return true;
         })
     );
+
+    return { closeSemiautomaticAccountSetup: () => semiautomaticSetup.shutdown() };
 }
 
 

@@ -10,6 +10,11 @@ const genderFolders = Object.freeze({
     male: "Man",
     female: "Woman",
 });
+const reservedPhotoSets = new Map();
+
+function reservationKey(directory) {
+    return process.platform === "win32" ? directory.toLowerCase() : directory;
+}
 
 
 export function isClaimedPhotoSetName(name) {
@@ -218,15 +223,35 @@ export async function takeNextPhotoSet(photosDirectory, gender, profileNo) {
         };
     }
 
-    const nextSet = (await listAvailablePhotoSets(photosDirectory, gender))[0]
-        ?? null;
+    const nextSet = await reserveNextPhotoSet(photosDirectory, gender);
     if (!nextSet) return null;
 
-    const renamedPath = await renamePhotoSet(nextSet.path, profileNo);
-    return {
-        path: renamedPath,
-        name: path.basename(renamedPath),
-        gender,
-        files: await listPhotoSetFiles(renamedPath),
-    };
+    try {
+        const renamedPath = await renamePhotoSet(nextSet.path, profileNo);
+        return {
+            path: renamedPath,
+            name: path.basename(renamedPath),
+            gender,
+            files: await listPhotoSetFiles(renamedPath),
+        };
+    } finally {
+        nextSet.release();
+    }
+}
+
+
+export async function reserveNextPhotoSet(photosDirectory, gender) {
+    const sets = await listAvailablePhotoSets(photosDirectory, gender);
+    for (const next of sets) {
+        const key = reservationKey(next.path);
+        if (reservedPhotoSets.has(key)) continue;
+        const reservation = Symbol();
+        reservedPhotoSets.set(key, reservation);
+        const release = () => {
+            if (reservedPhotoSets.get(key) === reservation) reservedPhotoSets.delete(key);
+        };
+        if (await isDirectory(next.path)) return { ...next, release };
+        release();
+    }
+    return null;
 }

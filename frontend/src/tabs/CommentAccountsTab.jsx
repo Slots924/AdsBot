@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
     ArrowLeft,
     ArrowRight,
@@ -200,7 +200,7 @@ export default function CommentAccountsTab({
     const [rightLoading, setRightLoading] = useState(false);
     const [groupsLoading, setGroupsLoading] = useState(false);
     const [moving, setMoving] = useState(false);
-    const [createOpen, setCreateOpen] = useState(false);
+    const [setupProfileOrder, setSetupProfileOrder] = useState(null);
     const [autouploadOpen, setAutouploadOpen] = useState(false);
     const [reactionsOpen, setReactionsOpen] = useState(false);
     const [commentPostOpen, setCommentPostOpen] = useState(false);
@@ -213,6 +213,12 @@ export default function CommentAccountsTab({
         () => new Set(rightSelectedIds),
         [rightSelectedIds]
     );
+    const selectionOrder = useRef([]);
+    useEffect(() => {
+        const selected = new Set([...leftSelectedIds, ...rightSelectedIds]);
+        selectionOrder.current = selectionOrder.current.filter((id) => selected.delete(id));
+        selectionOrder.current.push(...selected);
+    }, [leftSelectedIds, rightSelectedIds]);
 
     const loadProfiles = async (groupId, side) => {
         if (!groupId) {
@@ -332,6 +338,11 @@ export default function CommentAccountsTab({
         return [...byId.values()];
     }, [leftProfiles, rightProfiles, leftSelected, rightSelected]);
 
+    const openAccountSetup = () => {
+        const profilesById = new Map(selectedProfiles.map((profile) => [profile.profileId, profile]));
+        setSetupProfileOrder(selectionOrder.current.map((id) => profilesById.get(id)).filter(Boolean));
+    };
+
     const refreshPaneProfiles = async () => {
         await Promise.all([
             leftGroupId ? loadProfiles(leftGroupId, "left") : null,
@@ -424,7 +435,7 @@ export default function CommentAccountsTab({
                         type="button"
                         className="primary-button"
                         disabled={selectedProfiles.length === 0}
-                        onClick={() => setCreateOpen(true)}
+                        onClick={openAccountSetup}
                     >
                         <UserPlus size={16} /> Створити акаунти під коментарі
                     </button>
@@ -499,15 +510,21 @@ export default function CommentAccountsTab({
             </div>
             {farmOpen && <FarmAddModal profiles={selectedProfiles} onClose={() => setFarmOpen(false)} onAdded={() => { setFarmOpen(false); showToast?.("Акаунти додано до групи фарму", "success"); }} />}
             {autouploadOpen && <AutouploadAddModal profiles={selectedProfiles} onClose={() => setAutouploadOpen(false)} onAdded={() => { setAutouploadOpen(false); showToast?.("Профілі додано до автозаливів", "success"); }} />}
-            {createOpen && (
+            {setupProfileOrder && (
                 <CreateCommentAccountsModal
                     profiles={selectedProfiles}
+                    semiautomaticProfiles={setupProfileOrder}
                     settings={settings}
                     lastPhotosDirectory={lastPhotosDirectory}
                     onPhotosDirectoryChange={onPhotosDirectoryChange}
-                    onClose={() => setCreateOpen(false)}
+                    onClose={() => setSetupProfileOrder(null)}
+                    onSemiautomaticClose={() => {
+                        setSetupProfileOrder(null);
+                        if (leftGroupId) void loadProfiles(leftGroupId, "left");
+                        if (rightGroupId) void loadProfiles(rightGroupId, "right");
+                    }}
                     onQueued={() => {
-                        setCreateOpen(false);
+                        setSetupProfileOrder(null);
                         showToast?.("Оформлення акаунтів поставлено в чергу", "success");
                     }}
                     onError={onError}

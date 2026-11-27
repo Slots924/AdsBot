@@ -299,7 +299,7 @@ async function createWindow() {
         logger: appLogger.child("spend-scheduler"),
     });
 
-    registerIpcHandlers({
+    const { closeSemiautomaticAccountSetup } = registerIpcHandlers({
         copyText: (text) => clipboard.writeText(text),
         crm,
         myrahaMonster,
@@ -339,13 +339,21 @@ async function createWindow() {
         getWindow: () => mainWindow,
     });
 
+    const closeAccountSetup = async () => {
+        try {
+            await closeSemiautomaticAccountSetup();
+        } catch {
+            appLogger.warn("account_setup.close_failed", "Не вдалося закрити активний профіль напівавтомата");
+        }
+    };
+
     mainWindow.on("close", async (event) => {
         if (closeApproved) return;
         event.preventDefault();
         if (closePromptOpen) return;
         closePromptOpen = true;
         if (!await backgroundTaskManager.hasUnfinished()) {
-            closePromptOpen = false;
+            await closeAccountSetup();
             await smsPoolPhoneVerificationManager?.stopAll();
             await personalAccountSessionManager?.disconnectAll();
             await businessManagerSessionManager?.disconnectAll();
@@ -368,13 +376,16 @@ async function createWindow() {
             message: "Активні задачі буде зупинено після поточного безпечного етапу.",
             detail: "Уже прийнята Meta дія може завершитися. Відомі Graph ID залишаться у журналі.",
         });
-        closePromptOpen = false;
-        if (answer.response !== 1) return;
+        if (answer.response !== 1) {
+            closePromptOpen = false;
+            return;
+        }
 
         sendRendererEvent("app:close-blocked", {
             message: "Безпечно зупиняємо активні задачі…",
         });
         await backgroundTaskManager.shutdown();
+        await closeAccountSetup();
         await smsPoolPhoneVerificationManager?.stopAll();
         await personalAccountSessionManager?.disconnectAll();
         await businessManagerSessionManager?.disconnectAll();

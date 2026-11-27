@@ -1382,10 +1382,12 @@ fieldset.creative-launch-scroll { margin: 0; border: 0; min-width: 0; }
 .farm-creation-types > span { display: inline-flex; align-items: center; gap: 5px; }
 .account-creation-choice { margin: 20px 0 0; padding: 0; border: 0; }
 .account-creation-choice legend { margin-bottom: 10px; font-size: 13px; font-weight: 600; color: #c5cada; }
-.account-creation-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.account-creation-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .account-creation-option { --choice-color: #83b4ff; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 10px; border: 1px solid rgba(160,170,200,.18); border-radius: 11px; background: rgba(255,255,255,.025); cursor: pointer; transition: border-color .15s, background .15s; }
 .account-creation-option-api { --choice-color: #bd9aff; }
 .account-creation-option-autoupload { --choice-color: #ffbc75; }
+.account-creation-option-semiautomatic { --choice-color: #66dbce; }
+.creation-type-semiautomatic { --creation-color: #66dbce; }
 .account-creation-option:hover { background: rgba(255,255,255,.055); }
 .account-creation-option.selected { border-color: var(--choice-color); background: color-mix(in srgb, var(--choice-color) 7%, transparent); }
 .account-creation-option:focus-within { outline: 2px solid var(--choice-color); outline-offset: 3px; }
