@@ -246,6 +246,30 @@ export default class CommentAccountProfileData {
     }
 
 
+    async getAlternativeField(field, { geo, namesGeo = geo, companiesGeo = geo,
+        professionsGeo = geo, universitiesGeo = geo, gender, current } = {}) {
+        let values;
+        if (field === "name") {
+            values = await this.#ensureNames(normalizeGeoCode(namesGeo), gender);
+        } else if (field === "company") {
+            values = await this.#ensureCompanies(normalizeGeoCode(companiesGeo));
+        } else if (field === "profession") {
+            values = await this.#ensureProfessions(normalizeGeoCode(professionsGeo));
+        } else if (field === "university") {
+            values = await this.#ensureUniversities(normalizeGeoCode(universitiesGeo));
+        } else {
+            throw createProfileDataError("Невідоме поле профілю", "PROFILE_DATA_VALIDATION_ERROR");
+        }
+        const key = (value) => String(field === "name" ? `${value.firstName} ${value.lastName}` : value)
+            .trim().replace(/\s+/g, " ").toLowerCase();
+        const currentKey = String(current ?? "").trim().replace(/\s+/g, " ").toLowerCase();
+        const index = values.findIndex((value) => key(value) === currentKey);
+        const next = [...values.slice(index + 1), ...values.slice(0, index + 1)]
+            .find((value) => key(value) && key(value) !== currentKey);
+        if (next === undefined) throw createProfileDataError("Для цього поля немає іншого значення", "PROFILE_DATA_NOT_FOUND");
+        return next;
+    }
+
     // Бере випадкові дані з локальної бази без генерації та ротації файлів.
     async getLocalProfile({ geo, random = Math.random } = {}) {
         const code = normalizeGeoCode(geo);

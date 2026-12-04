@@ -2,6 +2,1590 @@
   "version": 1,
   "tasks": [
     {
+      "id": "d1ffcd34-a856-4ec8-a2c3-566a2623ac01",
+      "type": "comment-reactions",
+      "name": "Реакції під коментарями · 25",
+      "status": "completed_with_warnings",
+      "resources": [
+        {
+          "key": "adspower-profile:112",
+          "label": "AdsPower 112"
+        },
+        {
+          "key": "adspower-profile:254",
+          "label": "AdsPower 254"
+        },
+        {
+          "key": "adspower-profile:629",
+          "label": "AdsPower 629"
+        },
+        {
+          "key": "adspower-profile:1358",
+          "label": "AdsPower 1358"
+        },
+        {
+          "key": "adspower-profile:1378",
+          "label": "AdsPower 1378"
+        },
+        {
+          "key": "adspower-profile:1385",
+          "label": "AdsPower 1385"
+        },
+        {
+          "key": "adspower-profile:1418",
+          "label": "AdsPower 1418"
+        },
+        {
+          "key": "adspower-profile:1659",
+          "label": "AdsPower 1659"
+        },
+        {
+          "key": "adspower-profile:2088",
+          "label": "AdsPower 2088"
+        },
+        {
+          "key": "adspower-profile:2315",
+          "label": "AdsPower 2315"
+        },
+        {
+          "key": "adspower-profile:2316",
+          "label": "AdsPower 2316"
+        },
+        {
+          "key": "adspower-profile:2320",
+          "label": "AdsPower 2320"
+        },
+        {
+          "key": "adspower-profile:2708",
+          "label": "AdsPower 2708"
+        },
+        {
+          "key": "adspower-profile:2712",
+          "label": "AdsPower 2712"
+        },
+        {
+          "key": "adspower-profile:2726",
+          "label": "AdsPower 2726"
+        },
+        {
+          "key": "adspower-profile:2819",
+          "label": "AdsPower 2819"
+        },
+        {
+          "key": "adspower-profile:2820",
+          "label": "AdsPower 2820"
+        },
+        {
+          "key": "adspower-profile:2821",
+          "label": "AdsPower 2821"
+        },
+        {
+          "key": "adspower-profile:2822",
+          "label": "AdsPower 2822"
+        },
+        {
+          "key": "adspower-profile:2823",
+          "label": "AdsPower 2823"
+        },
+        {
+          "key": "adspower-profile:2824",
+          "label": "AdsPower 2824"
+        },
+        {
+          "key": "adspower-profile:2825",
+          "label": "AdsPower 2825"
+        },
+        {
+          "key": "adspower-profile:2826",
+          "label": "AdsPower 2826"
+        },
+        {
+          "key": "adspower-profile:2827",
+          "label": "AdsPower 2827"
+        },
+        {
+          "key": "adspower-profile:2828",
+          "label": "AdsPower 2828"
+        }
+      ],
+      "input": {
+        "profileNos": [
+          "112",
+          "254",
+          "629",
+          "1358",
+          "1378",
+          "1385",
+          "1418",
+          "1659",
+          "2088",
+          "2315",
+          "2316",
+          "2320",
+          "2708",
+          "2712",
+          "2726",
+          "2819",
+          "2820",
+          "2821",
+          "2822",
+          "2823",
+          "2824",
+          "2825",
+          "2826",
+          "2827",
+          "2828"
+        ],
+        "postUrl": "https://www.facebook.com/share/p/1HbZGkC1qM/",
+        "reactions": {
+          "like": 5,
+          "love": 4,
+          "care": 4
+        },
+        "includeReplies": false,
+        "browserMode": "headless",
+        "disableImages": true
+      },
+      "metadata": {
+        "profileNos": [
+          "112",
+          "254",
+          "629",
+          "1358",
+          "1378",
+          "1385",
+          "1418",
+          "1659",
+          "2088",
+          "2315",
+          "2316",
+          "2320",
+          "2708",
+          "2712",
+          "2726",
+          "2819",
+          "2820",
+          "2821",
+          "2822",
+          "2823",
+          "2824",
+          "2825",
+          "2826",
+          "2827",
+          "2828"
+        ],
+        "postUrl": "https://www.facebook.com/share/p/1HbZGkC1qM/",
+        "reactions": {
+          "like": 5,
+          "love": 4,
+          "care": 4
+        },
+        "reportId": "e097784a-b1ec-49ec-b266-162bfbf67737"
+      },
+      "progress": {
+        "completed": 25,
+        "total": 25,
+        "stage": "completed_with_warnings",
+        "message": "Задачу завершено",
+        "currentProfileNo": "2828",
+        "workerId": 1
+      },
+      "result": {
+        "startedAt": "2026-12-03T08:15:08.757Z",
+        "finishedAt": "2026-12-03T09:05:44.384Z",
+        "postUrl": "https://www.facebook.com/share/p/1HbZGkC1qM/",
+        "reactions": {
+          "like": 5,
+          "love": 4,
+          "care": 4
+        },
+        "includeReplies": false,
+        "concurrency": 1,
+        "profiles": [
+          {
+            "profileNo": "112",
+            "reaction": "like",
+            "outcome": "success",
+            "stage": "SET_REACTION",
+            "applied": 8,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 8,
+            "errors": [],
+            "error": null,
+            "cleanupErrors": [],
+            "startedAt": "2026-12-03T08:15:08.757Z",
+            "finishedAt": "2026-12-03T08:16:14.782Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "254",
+            "reaction": "like",
+            "outcome": "failed",
+            "stage": "OPEN_FACEBOOK",
+            "applied": 0,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 0,
+            "errors": [],
+            "error": "Facebook-акаунт неактивний",
+            "cleanupErrors": [],
+            "aborted": false,
+            "startedAt": "2026-12-03T08:16:14.787Z",
+            "finishedAt": "2026-12-03T08:16:35.592Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "629",
+            "reaction": "like",
+            "outcome": "failed",
+            "stage": "OPEN_FACEBOOK",
+            "applied": 0,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 0,
+            "errors": [],
+            "error": "Facebook-акаунт неактивний",
+            "cleanupErrors": [],
+            "aborted": false,
+            "startedAt": "2026-12-03T08:16:35.594Z",
+            "finishedAt": "2026-12-03T08:16:50.820Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "1358",
+            "reaction": "like",
+            "outcome": "success",
+            "stage": "SET_REACTION",
+            "applied": 8,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 8,
+            "errors": [],
+            "error": null,
+            "cleanupErrors": [],
+            "startedAt": "2026-12-03T08:16:50.823Z",
+            "finishedAt": "2026-12-03T08:17:49.518Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "1378",
+            "reaction": "like",
+            "outcome": "success",
+            "stage": "SET_REACTION",
+            "applied": 8,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 8,
+            "errors": [],
+            "error": null,
+            "cleanupErrors": [],
+            "startedAt": "2026-12-03T08:17:49.522Z",
+            "finishedAt": "2026-12-03T08:18:50.108Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "1385",
+            "reaction": "like",
+            "outcome": "success",
+            "stage": "SET_REACTION",
+            "applied": 8,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 8,
+            "errors": [],
+            "error": null,
+            "cleanupErrors": [],
+            "startedAt": "2026-12-03T08:18:50.112Z",
+            "finishedAt": "2026-12-03T08:19:54.900Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "1418",
+            "reaction": "like",
+            "outcome": "success",
+            "stage": "SET_REACTION",
+            "applied": 8,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 8,
+            "errors": [],
+            "error": null,
+            "cleanupErrors": [],
+            "startedAt": "2026-12-03T08:19:54.903Z",
+            "finishedAt": "2026-12-03T08:21:01.206Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "1659",
+            "reaction": "love",
+            "outcome": "success",
+            "stage": "SET_REACTION",
+            "applied": 8,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 8,
+            "errors": [],
+            "error": null,
+            "cleanupErrors": [],
+            "startedAt": "2026-12-03T08:21:01.209Z",
+            "finishedAt": "2026-12-03T08:22:11.826Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "2088",
+            "reaction": "love",
+            "outcome": "failed",
+            "stage": "OPEN_FACEBOOK",
+            "applied": 0,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 0,
+            "errors": [],
+            "error": "Facebook-акаунт неактивний",
+            "cleanupErrors": [],
+            "aborted": false,
+            "startedAt": "2026-12-03T08:22:11.830Z",
+            "finishedAt": "2026-12-03T08:22:47.532Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "2315",
+            "reaction": "love",
+            "outcome": "completed_with_warnings",
+            "stage": "SET_REACTION",
+            "applied": 6,
+            "alreadyReacted": 0,
+            "failed": 2,
+            "commentsFound": 8,
+            "errors": [
+              {
+                "commentId": "2559613087853157",
+                "reason": "VERIFICATION_FAILED"
+              },
+              {
+                "commentId": "1163367566286852",
+                "reason": "VERIFICATION_FAILED"
+              }
+            ],
+            "error": null,
+            "cleanupErrors": [],
+            "startedAt": "2026-12-03T08:22:47.534Z",
+            "finishedAt": "2026-12-03T08:24:00.505Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "2316",
+            "reaction": "love",
+            "outcome": "failed",
+            "stage": "OPEN_FACEBOOK",
+            "applied": 0,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 0,
+            "errors": [],
+            "error": "Facebook-акаунт неактивний",
+            "cleanupErrors": [],
+            "aborted": false,
+            "startedAt": "2026-12-03T08:24:00.510Z",
+            "finishedAt": "2026-12-03T08:24:23.499Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "2320",
+            "reaction": "love",
+            "outcome": "success",
+            "stage": "SET_REACTION",
+            "applied": 8,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 8,
+            "errors": [],
+            "error": null,
+            "cleanupErrors": [],
+            "startedAt": "2026-12-03T08:24:23.503Z",
+            "finishedAt": "2026-12-03T08:25:26.840Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "2708",
+            "reaction": "love",
+            "outcome": "failed",
+            "stage": "OPEN_FACEBOOK",
+            "applied": 0,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 0,
+            "errors": [],
+            "error": "Не вдалося підтвердити вхід у Facebook",
+            "cleanupErrors": [],
+            "aborted": false,
+            "startedAt": "2026-12-03T08:25:26.844Z",
+            "finishedAt": "2026-12-03T08:25:49.563Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "2712",
+            "reaction": "love",
+            "outcome": "failed",
+            "stage": "OPEN_FACEBOOK",
+            "applied": 0,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 0,
+            "errors": [],
+            "error": "Facebook-акаунт неактивний",
+            "cleanupErrors": [],
+            "aborted": false,
+            "startedAt": "2026-12-03T08:25:49.565Z",
+            "finishedAt": "2026-12-03T08:26:26.623Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "2726",
+            "reaction": "love",
+            "outcome": "success",
+            "stage": "SET_REACTION",
+            "applied": 8,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 8,
+            "errors": [],
+            "error": null,
+            "cleanupErrors": [],
+            "startedAt": "2026-12-03T08:26:26.626Z",
+            "finishedAt": "2026-12-03T08:27:33.215Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "2819",
+            "reaction": "care",
+            "outcome": "success",
+            "stage": "SET_REACTION",
+            "applied": 8,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 8,
+            "errors": [],
+            "error": null,
+            "cleanupErrors": [],
+            "startedAt": "2026-12-03T08:27:33.218Z",
+            "finishedAt": "2026-12-03T08:28:47.793Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "2820",
+            "reaction": "care",
+            "outcome": "failed",
+            "stage": "LOAD_COMMENTS",
+            "applied": 0,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 0,
+            "errors": [],
+            "error": "Не вдалося завантажити коментарі поста",
+            "cleanupErrors": [],
+            "aborted": false,
+            "startedAt": "2026-12-03T08:28:47.796Z",
+            "finishedAt": "2026-12-03T08:32:43.189Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "2821",
+            "reaction": "care",
+            "outcome": "failed",
+            "stage": "LOAD_COMMENTS",
+            "applied": 0,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 0,
+            "errors": [],
+            "error": "Не вдалося завантажити коментарі поста",
+            "cleanupErrors": [],
+            "aborted": false,
+            "startedAt": "2026-12-03T08:32:43.191Z",
+            "finishedAt": "2026-12-03T08:38:53.508Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "2822",
+            "reaction": "care",
+            "outcome": "failed",
+            "stage": "LOAD_COMMENTS",
+            "applied": 0,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 0,
+            "errors": [],
+            "error": "Не вдалося завантажити коментарі поста",
+            "cleanupErrors": [],
+            "aborted": false,
+            "startedAt": "2026-12-03T08:38:53.510Z",
+            "finishedAt": "2026-12-03T08:45:48.993Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "2823",
+            "reaction": "care",
+            "outcome": "failed",
+            "stage": "LOAD_COMMENTS",
+            "applied": 0,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 0,
+            "errors": [],
+            "error": "Не вдалося завантажити коментарі поста",
+            "cleanupErrors": [],
+            "aborted": false,
+            "startedAt": "2026-12-03T08:45:48.995Z",
+            "finishedAt": "2026-12-03T08:50:04.413Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "2824",
+            "reaction": "care",
+            "outcome": "failed",
+            "stage": "LOAD_COMMENTS",
+            "applied": 0,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 0,
+            "errors": [],
+            "error": "Не вдалося завантажити коментарі поста",
+            "cleanupErrors": [],
+            "aborted": false,
+            "startedAt": "2026-12-03T08:50:04.416Z",
+            "finishedAt": "2026-12-03T08:54:21.274Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "2825",
+            "reaction": "care",
+            "outcome": "success",
+            "stage": "SET_REACTION",
+            "applied": 8,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 8,
+            "errors": [],
+            "error": null,
+            "cleanupErrors": [],
+            "startedAt": "2026-12-03T08:54:21.277Z",
+            "finishedAt": "2026-12-03T08:55:41.594Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "2826",
+            "reaction": "care",
+            "outcome": "completed_with_warnings",
+            "stage": "SET_REACTION",
+            "applied": 4,
+            "alreadyReacted": 0,
+            "failed": 4,
+            "commentsFound": 8,
+            "errors": [
+              {
+                "commentId": "1163367566286852",
+                "reason": "VERIFICATION_FAILED"
+              },
+              {
+                "commentId": "2559613087853157",
+                "reason": "VERIFICATION_FAILED"
+              },
+              {
+                "commentId": "1122197874147787",
+                "reason": "VERIFICATION_FAILED"
+              },
+              {
+                "commentId": "1146038035070256",
+                "reason": "VERIFICATION_FAILED"
+              }
+            ],
+            "error": null,
+            "cleanupErrors": [],
+            "startedAt": "2026-12-03T08:55:41.597Z",
+            "finishedAt": "2026-12-03T08:57:02.193Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "2827",
+            "reaction": "care",
+            "outcome": "failed",
+            "stage": "LOAD_COMMENTS",
+            "applied": 0,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 0,
+            "errors": [],
+            "error": "Не вдалося завантажити коментарі поста",
+            "cleanupErrors": [],
+            "aborted": false,
+            "startedAt": "2026-12-03T08:57:02.197Z",
+            "finishedAt": "2026-12-03T09:01:23.296Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "2828",
+            "reaction": "care",
+            "outcome": "failed",
+            "stage": "LOAD_COMMENTS",
+            "applied": 0,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 0,
+            "errors": [],
+            "error": "Не вдалося завантажити коментарі поста",
+            "cleanupErrors": [],
+            "aborted": false,
+            "startedAt": "2026-12-03T09:01:23.299Z",
+            "finishedAt": "2026-12-03T09:05:44.381Z",
+            "workerId": 1
+          }
+        ],
+        "unusedProfiles": [],
+        "unfulfilledReactions": {
+          "like": 0,
+          "love": 0,
+          "care": 1
+        },
+        "reportPath": "C:\\Users\\Darkness\\Documents\\AdsBot\\data\\reports\\comment-reaction-report_2026-12-03T09-05-44-384Z.md"
+      },
+      "error": null,
+      "waitingReason": null,
+      "createdAt": "2026-12-03T08:15:08.750Z",
+      "startedAt": "2026-12-03T08:15:08.754Z",
+      "finishedAt": "2026-12-03T09:05:44.387Z",
+      "updatedAt": "2026-12-03T09:05:44.393Z"
+    },
+    {
+      "id": "640a6aa5-cd7f-460f-a5b0-debf61749309",
+      "type": "comment-reactions",
+      "name": "Реакції під коментарями · 42",
+      "status": "completed_with_warnings",
+      "resources": [
+        {
+          "key": "adspower-profile:112",
+          "label": "AdsPower 112"
+        },
+        {
+          "key": "adspower-profile:254",
+          "label": "AdsPower 254"
+        },
+        {
+          "key": "adspower-profile:629",
+          "label": "AdsPower 629"
+        },
+        {
+          "key": "adspower-profile:1358",
+          "label": "AdsPower 1358"
+        },
+        {
+          "key": "adspower-profile:1378",
+          "label": "AdsPower 1378"
+        },
+        {
+          "key": "adspower-profile:1385",
+          "label": "AdsPower 1385"
+        },
+        {
+          "key": "adspower-profile:1418",
+          "label": "AdsPower 1418"
+        },
+        {
+          "key": "adspower-profile:1659",
+          "label": "AdsPower 1659"
+        },
+        {
+          "key": "adspower-profile:1882",
+          "label": "AdsPower 1882"
+        },
+        {
+          "key": "adspower-profile:2088",
+          "label": "AdsPower 2088"
+        },
+        {
+          "key": "adspower-profile:2238",
+          "label": "AdsPower 2238"
+        },
+        {
+          "key": "adspower-profile:2306",
+          "label": "AdsPower 2306"
+        },
+        {
+          "key": "adspower-profile:2307",
+          "label": "AdsPower 2307"
+        },
+        {
+          "key": "adspower-profile:2315",
+          "label": "AdsPower 2315"
+        },
+        {
+          "key": "adspower-profile:2316",
+          "label": "AdsPower 2316"
+        },
+        {
+          "key": "adspower-profile:2320",
+          "label": "AdsPower 2320"
+        },
+        {
+          "key": "adspower-profile:2333",
+          "label": "AdsPower 2333"
+        },
+        {
+          "key": "adspower-profile:2694",
+          "label": "AdsPower 2694"
+        },
+        {
+          "key": "adspower-profile:2695",
+          "label": "AdsPower 2695"
+        },
+        {
+          "key": "adspower-profile:2704",
+          "label": "AdsPower 2704"
+        },
+        {
+          "key": "adspower-profile:2705",
+          "label": "AdsPower 2705"
+        },
+        {
+          "key": "adspower-profile:2706",
+          "label": "AdsPower 2706"
+        },
+        {
+          "key": "adspower-profile:2708",
+          "label": "AdsPower 2708"
+        },
+        {
+          "key": "adspower-profile:2710",
+          "label": "AdsPower 2710"
+        },
+        {
+          "key": "adspower-profile:2712",
+          "label": "AdsPower 2712"
+        },
+        {
+          "key": "adspower-profile:2718",
+          "label": "AdsPower 2718"
+        },
+        {
+          "key": "adspower-profile:2719",
+          "label": "AdsPower 2719"
+        },
+        {
+          "key": "adspower-profile:2720",
+          "label": "AdsPower 2720"
+        },
+        {
+          "key": "adspower-profile:2721",
+          "label": "AdsPower 2721"
+        },
+        {
+          "key": "adspower-profile:2722",
+          "label": "AdsPower 2722"
+        },
+        {
+          "key": "adspower-profile:2723",
+          "label": "AdsPower 2723"
+        },
+        {
+          "key": "adspower-profile:2726",
+          "label": "AdsPower 2726"
+        },
+        {
+          "key": "adspower-profile:2819",
+          "label": "AdsPower 2819"
+        },
+        {
+          "key": "adspower-profile:2820",
+          "label": "AdsPower 2820"
+        },
+        {
+          "key": "adspower-profile:2821",
+          "label": "AdsPower 2821"
+        },
+        {
+          "key": "adspower-profile:2822",
+          "label": "AdsPower 2822"
+        },
+        {
+          "key": "adspower-profile:2823",
+          "label": "AdsPower 2823"
+        },
+        {
+          "key": "adspower-profile:2824",
+          "label": "AdsPower 2824"
+        },
+        {
+          "key": "adspower-profile:2825",
+          "label": "AdsPower 2825"
+        },
+        {
+          "key": "adspower-profile:2826",
+          "label": "AdsPower 2826"
+        },
+        {
+          "key": "adspower-profile:2827",
+          "label": "AdsPower 2827"
+        },
+        {
+          "key": "adspower-profile:2828",
+          "label": "AdsPower 2828"
+        }
+      ],
+      "input": {
+        "profileNos": [
+          "112",
+          "254",
+          "629",
+          "1358",
+          "1378",
+          "1385",
+          "1418",
+          "1659",
+          "1882",
+          "2088",
+          "2238",
+          "2306",
+          "2307",
+          "2315",
+          "2316",
+          "2320",
+          "2333",
+          "2694",
+          "2695",
+          "2704",
+          "2705",
+          "2706",
+          "2708",
+          "2710",
+          "2712",
+          "2718",
+          "2719",
+          "2720",
+          "2721",
+          "2722",
+          "2723",
+          "2726",
+          "2819",
+          "2820",
+          "2821",
+          "2822",
+          "2823",
+          "2824",
+          "2825",
+          "2826",
+          "2827",
+          "2828"
+        ],
+        "postUrl": "https://www.facebook.com/share/p/1KabtSTGJB/",
+        "reactions": {
+          "like": 4,
+          "love": 3,
+          "care": 3
+        },
+        "includeReplies": false,
+        "browserMode": "headless",
+        "disableImages": true
+      },
+      "metadata": {
+        "profileNos": [
+          "112",
+          "254",
+          "629",
+          "1358",
+          "1378",
+          "1385",
+          "1418",
+          "1659",
+          "1882",
+          "2088",
+          "2238",
+          "2306",
+          "2307",
+          "2315",
+          "2316",
+          "2320",
+          "2333",
+          "2694",
+          "2695",
+          "2704",
+          "2705",
+          "2706",
+          "2708",
+          "2710",
+          "2712",
+          "2718",
+          "2719",
+          "2720",
+          "2721",
+          "2722",
+          "2723",
+          "2726",
+          "2819",
+          "2820",
+          "2821",
+          "2822",
+          "2823",
+          "2824",
+          "2825",
+          "2826",
+          "2827",
+          "2828"
+        ],
+        "postUrl": "https://www.facebook.com/share/p/1KabtSTGJB/",
+        "reactions": {
+          "like": 4,
+          "love": 3,
+          "care": 3
+        },
+        "reportId": "ca4bb7bb-63dd-4a92-83b5-10132afcb633"
+      },
+      "progress": {
+        "completed": 33,
+        "total": 42,
+        "stage": "completed_with_warnings",
+        "message": "Задачу завершено",
+        "currentProfileNo": "2819",
+        "workerId": 1
+      },
+      "result": {
+        "startedAt": "2026-12-02T14:06:45.393Z",
+        "finishedAt": "2026-12-02T14:28:56.705Z",
+        "postUrl": "https://www.facebook.com/share/p/1KabtSTGJB/",
+        "reactions": {
+          "like": 4,
+          "love": 3,
+          "care": 3
+        },
+        "includeReplies": false,
+        "concurrency": 1,
+        "profiles": [
+          {
+            "profileNo": "112",
+            "reaction": "like",
+            "outcome": "success",
+            "stage": "SET_REACTION",
+            "applied": 10,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 10,
+            "errors": [],
+            "error": null,
+            "cleanupErrors": [],
+            "startedAt": "2026-12-02T14:06:45.393Z",
+            "finishedAt": "2026-12-02T14:07:59.619Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "254",
+            "reaction": "like",
+            "outcome": "failed",
+            "stage": "OPEN_FACEBOOK",
+            "applied": 0,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 0,
+            "errors": [],
+            "error": "Facebook-акаунт неактивний",
+            "cleanupErrors": [],
+            "aborted": false,
+            "startedAt": "2026-12-02T14:07:59.628Z",
+            "finishedAt": "2026-12-02T14:08:20.334Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "629",
+            "reaction": "like",
+            "outcome": "failed",
+            "stage": "OPEN_FACEBOOK",
+            "applied": 0,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 0,
+            "errors": [],
+            "error": "Facebook-акаунт неактивний",
+            "cleanupErrors": [],
+            "aborted": false,
+            "startedAt": "2026-12-02T14:08:20.336Z",
+            "finishedAt": "2026-12-02T14:08:35.859Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "1358",
+            "reaction": "like",
+            "outcome": "success",
+            "stage": "SET_REACTION",
+            "applied": 11,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 11,
+            "errors": [],
+            "error": null,
+            "cleanupErrors": [],
+            "startedAt": "2026-12-02T14:08:35.862Z",
+            "finishedAt": "2026-12-02T14:09:44.582Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "1378",
+            "reaction": "like",
+            "outcome": "success",
+            "stage": "SET_REACTION",
+            "applied": 10,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 10,
+            "errors": [],
+            "error": null,
+            "cleanupErrors": [],
+            "startedAt": "2026-12-02T14:09:44.586Z",
+            "finishedAt": "2026-12-02T14:10:53.256Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "1385",
+            "reaction": "like",
+            "outcome": "success",
+            "stage": "SET_REACTION",
+            "applied": 10,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 10,
+            "errors": [],
+            "error": null,
+            "cleanupErrors": [],
+            "startedAt": "2026-12-02T14:10:53.261Z",
+            "finishedAt": "2026-12-02T14:12:05.459Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "1418",
+            "reaction": "love",
+            "outcome": "failed",
+            "stage": "CHECK_POST",
+            "applied": 0,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 0,
+            "errors": [],
+            "error": "Facebook-пост недоступний або не відкрився",
+            "cleanupErrors": [],
+            "aborted": false,
+            "startedAt": "2026-12-02T14:12:05.463Z",
+            "finishedAt": "2026-12-02T14:12:42.463Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "1659",
+            "reaction": "love",
+            "outcome": "completed_with_warnings",
+            "stage": "SET_REACTION",
+            "applied": 7,
+            "alreadyReacted": 0,
+            "failed": 3,
+            "commentsFound": 10,
+            "errors": [
+              {
+                "commentId": "2545181919304939",
+                "reason": "VERIFICATION_FAILED"
+              },
+              {
+                "commentId": "1899521617885725",
+                "reason": "VERIFICATION_FAILED"
+              },
+              {
+                "commentId": "1648681776199582",
+                "reason": "VERIFICATION_FAILED"
+              }
+            ],
+            "error": null,
+            "cleanupErrors": [],
+            "startedAt": "2026-12-02T14:12:42.466Z",
+            "finishedAt": "2026-12-02T14:14:04.505Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "1882",
+            "reaction": "love",
+            "outcome": "failed",
+            "stage": "ADSPOWER_READY",
+            "applied": 0,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 0,
+            "errors": [],
+            "error": "AdsPower-профіль не готовий до роботи",
+            "cleanupErrors": [],
+            "aborted": false,
+            "startedAt": "2026-12-02T14:14:04.510Z",
+            "finishedAt": "2026-12-02T14:14:15.768Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "2088",
+            "reaction": "love",
+            "outcome": "failed",
+            "stage": "OPEN_FACEBOOK",
+            "applied": 0,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 0,
+            "errors": [],
+            "error": "Facebook-акаунт неактивний",
+            "cleanupErrors": [],
+            "aborted": false,
+            "startedAt": "2026-12-02T14:14:15.770Z",
+            "finishedAt": "2026-12-02T14:14:52.377Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "2238",
+            "reaction": "love",
+            "outcome": "failed",
+            "stage": "ADSPOWER_READY",
+            "applied": 0,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 0,
+            "errors": [],
+            "error": "AdsPower-профіль не готовий до роботи",
+            "cleanupErrors": [],
+            "aborted": false,
+            "startedAt": "2026-12-02T14:14:52.380Z",
+            "finishedAt": "2026-12-02T14:14:58.666Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "2306",
+            "reaction": "love",
+            "outcome": "failed",
+            "stage": "ADSPOWER_READY",
+            "applied": 0,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 0,
+            "errors": [],
+            "error": "AdsPower-профіль не готовий до роботи",
+            "cleanupErrors": [],
+            "aborted": false,
+            "startedAt": "2026-12-02T14:14:58.669Z",
+            "finishedAt": "2026-12-02T14:15:04.910Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "2307",
+            "reaction": "love",
+            "outcome": "failed",
+            "stage": "ADSPOWER_READY",
+            "applied": 0,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 0,
+            "errors": [],
+            "error": "AdsPower-профіль не готовий до роботи",
+            "cleanupErrors": [],
+            "aborted": false,
+            "startedAt": "2026-12-02T14:15:04.913Z",
+            "finishedAt": "2026-12-02T14:15:16.450Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "2315",
+            "reaction": "love",
+            "outcome": "completed_with_warnings",
+            "stage": "SET_REACTION",
+            "applied": 9,
+            "alreadyReacted": 0,
+            "failed": 2,
+            "commentsFound": 11,
+            "errors": [
+              {
+                "commentId": "3096291647212458",
+                "reason": "VERIFICATION_FAILED"
+              },
+              {
+                "commentId": "1211362091228255",
+                "reason": "VERIFICATION_FAILED"
+              }
+            ],
+            "error": null,
+            "cleanupErrors": [],
+            "startedAt": "2026-12-02T14:15:16.453Z",
+            "finishedAt": "2026-12-02T14:16:48.896Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "2316",
+            "reaction": "love",
+            "outcome": "success",
+            "stage": "SET_REACTION",
+            "applied": 10,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 10,
+            "errors": [],
+            "error": null,
+            "cleanupErrors": [],
+            "startedAt": "2026-12-02T14:16:48.900Z",
+            "finishedAt": "2026-12-02T14:19:37.076Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "2320",
+            "reaction": "care",
+            "outcome": "completed_with_warnings",
+            "stage": "SET_REACTION",
+            "applied": 8,
+            "alreadyReacted": 0,
+            "failed": 2,
+            "commentsFound": 10,
+            "errors": [
+              {
+                "commentId": "1211362091228255",
+                "reason": "VERIFICATION_FAILED"
+              },
+              {
+                "commentId": "2545181919304939",
+                "reason": "VERIFICATION_FAILED"
+              }
+            ],
+            "error": null,
+            "cleanupErrors": [],
+            "startedAt": "2026-12-02T14:19:37.080Z",
+            "finishedAt": "2026-12-02T14:21:07.023Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "2333",
+            "reaction": "care",
+            "outcome": "failed",
+            "stage": "OPEN_FACEBOOK",
+            "applied": 0,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 0,
+            "errors": [],
+            "error": "Facebook-акаунт неактивний",
+            "cleanupErrors": [],
+            "aborted": false,
+            "startedAt": "2026-12-02T14:21:07.027Z",
+            "finishedAt": "2026-12-02T14:21:29.095Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "2694",
+            "reaction": "care",
+            "outcome": "failed",
+            "stage": "ADSPOWER_READY",
+            "applied": 0,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 0,
+            "errors": [],
+            "error": "AdsPower-профіль не готовий до роботи",
+            "cleanupErrors": [],
+            "aborted": false,
+            "startedAt": "2026-12-02T14:21:29.098Z",
+            "finishedAt": "2026-12-02T14:21:35.383Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "2695",
+            "reaction": "care",
+            "outcome": "failed",
+            "stage": "ADSPOWER_READY",
+            "applied": 0,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 0,
+            "errors": [],
+            "error": "AdsPower-профіль не готовий до роботи",
+            "cleanupErrors": [],
+            "aborted": false,
+            "startedAt": "2026-12-02T14:21:35.385Z",
+            "finishedAt": "2026-12-02T14:21:41.663Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "2704",
+            "reaction": "care",
+            "outcome": "failed",
+            "stage": "OPEN_FACEBOOK",
+            "applied": 0,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 0,
+            "errors": [],
+            "error": "Facebook-акаунт неактивний",
+            "cleanupErrors": [],
+            "aborted": false,
+            "startedAt": "2026-12-02T14:21:41.665Z",
+            "finishedAt": "2026-12-02T14:22:02.741Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "2705",
+            "reaction": "care",
+            "outcome": "failed",
+            "stage": "OPEN_FACEBOOK",
+            "applied": 0,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 0,
+            "errors": [],
+            "error": "Facebook-акаунт неактивний",
+            "cleanupErrors": [],
+            "aborted": false,
+            "startedAt": "2026-12-02T14:22:02.743Z",
+            "finishedAt": "2026-12-02T14:22:19.917Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "2706",
+            "reaction": "care",
+            "outcome": "failed",
+            "stage": "OPEN_FACEBOOK",
+            "applied": 0,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 0,
+            "errors": [],
+            "error": "Facebook-акаунт неактивний",
+            "cleanupErrors": [],
+            "aborted": false,
+            "startedAt": "2026-12-02T14:22:19.919Z",
+            "finishedAt": "2026-12-02T14:22:46.245Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "2708",
+            "reaction": "care",
+            "outcome": "failed",
+            "stage": "OPEN_FACEBOOK",
+            "applied": 0,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 0,
+            "errors": [],
+            "error": "Facebook-акаунт неактивний",
+            "cleanupErrors": [],
+            "aborted": false,
+            "startedAt": "2026-12-02T14:22:46.247Z",
+            "finishedAt": "2026-12-02T14:23:01.383Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "2710",
+            "reaction": "care",
+            "outcome": "failed",
+            "stage": "OPEN_FACEBOOK",
+            "applied": 0,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 0,
+            "errors": [],
+            "error": "Facebook-акаунт неактивний",
+            "cleanupErrors": [],
+            "aborted": false,
+            "startedAt": "2026-12-02T14:23:01.385Z",
+            "finishedAt": "2026-12-02T14:23:19.975Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "2712",
+            "reaction": "care",
+            "outcome": "failed",
+            "stage": "OPEN_FACEBOOK",
+            "applied": 0,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 0,
+            "errors": [],
+            "error": "Facebook-акаунт неактивний",
+            "cleanupErrors": [],
+            "aborted": false,
+            "startedAt": "2026-12-02T14:23:19.978Z",
+            "finishedAt": "2026-12-02T14:24:02.357Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "2718",
+            "reaction": "care",
+            "outcome": "failed",
+            "stage": "OPEN_FACEBOOK",
+            "applied": 0,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 0,
+            "errors": [],
+            "error": "Facebook-акаунт неактивний",
+            "cleanupErrors": [],
+            "aborted": false,
+            "startedAt": "2026-12-02T14:24:02.359Z",
+            "finishedAt": "2026-12-02T14:24:21.227Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "2719",
+            "reaction": "care",
+            "outcome": "failed",
+            "stage": "OPEN_FACEBOOK",
+            "applied": 0,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 0,
+            "errors": [],
+            "error": "Facebook-акаунт неактивний",
+            "cleanupErrors": [],
+            "aborted": false,
+            "startedAt": "2026-12-02T14:24:21.230Z",
+            "finishedAt": "2026-12-02T14:24:45.130Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "2720",
+            "reaction": "care",
+            "outcome": "failed",
+            "stage": "OPEN_FACEBOOK",
+            "applied": 0,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 0,
+            "errors": [],
+            "error": "Facebook-акаунт неактивний",
+            "cleanupErrors": [],
+            "aborted": false,
+            "startedAt": "2026-12-02T14:24:45.132Z",
+            "finishedAt": "2026-12-02T14:25:03.465Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "2721",
+            "reaction": "care",
+            "outcome": "failed",
+            "stage": "OPEN_FACEBOOK",
+            "applied": 0,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 0,
+            "errors": [],
+            "error": "Facebook-акаунт неактивний",
+            "cleanupErrors": [],
+            "aborted": false,
+            "startedAt": "2026-12-02T14:25:03.467Z",
+            "finishedAt": "2026-12-02T14:25:21.772Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "2722",
+            "reaction": "care",
+            "outcome": "failed",
+            "stage": "OPEN_FACEBOOK",
+            "applied": 0,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 0,
+            "errors": [],
+            "error": "Facebook-акаунт неактивний",
+            "cleanupErrors": [],
+            "aborted": false,
+            "startedAt": "2026-12-02T14:25:21.774Z",
+            "finishedAt": "2026-12-02T14:25:44.889Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "2723",
+            "reaction": "care",
+            "outcome": "failed",
+            "stage": "OPEN_FACEBOOK",
+            "applied": 0,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 0,
+            "errors": [],
+            "error": "Facebook-акаунт неактивний",
+            "cleanupErrors": [],
+            "aborted": false,
+            "startedAt": "2026-12-02T14:25:44.891Z",
+            "finishedAt": "2026-12-02T14:26:02.318Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "2726",
+            "reaction": "care",
+            "outcome": "success",
+            "stage": "SET_REACTION",
+            "applied": 10,
+            "alreadyReacted": 0,
+            "failed": 0,
+            "commentsFound": 10,
+            "errors": [],
+            "error": null,
+            "cleanupErrors": [],
+            "startedAt": "2026-12-02T14:26:02.320Z",
+            "finishedAt": "2026-12-02T14:27:16.718Z",
+            "workerId": 1
+          },
+          {
+            "profileNo": "2819",
+            "reaction": "care",
+            "outcome": "completed_with_warnings",
+            "stage": "SET_REACTION",
+            "applied": 6,
+            "alreadyReacted": 0,
+            "failed": 4,
+            "commentsFound": 10,
+            "errors": [
+              {
+                "commentId": "3096291647212458",
+                "reason": "VERIFICATION_FAILED"
+              },
+              {
+                "commentId": "1211362091228255",
+                "reason": "VERIFICATION_FAILED"
+              },
+              {
+                "commentId": "1648681776199582",
+                "reason": "VERIFICATION_FAILED"
+              },
+              {
+                "commentId": "1360604639420249",
+                "reason": "VERIFICATION_FAILED"
+              }
+            ],
+            "error": null,
+            "cleanupErrors": [],
+            "startedAt": "2026-12-02T14:27:16.721Z",
+            "finishedAt": "2026-12-02T14:28:56.702Z",
+            "workerId": 1
+          }
+        ],
+        "unusedProfiles": [
+          "2820",
+          "2821",
+          "2822",
+          "2823",
+          "2824",
+          "2825",
+          "2826",
+          "2827",
+          "2828"
+        ],
+        "unfulfilledReactions": {
+          "like": 0,
+          "love": 0,
+          "care": 0
+        },
+        "reportPath": "C:\\Users\\Darkness\\Documents\\AdsBot\\data\\reports\\comment-reaction-report_2026-12-02T14-28-56-705Z.md"
+      },
+      "error": null,
+      "waitingReason": null,
+      "createdAt": "2026-12-02T14:06:45.387Z",
+      "startedAt": "2026-12-02T14:06:45.390Z",
+      "finishedAt": "2026-12-02T14:28:56.706Z",
+      "updatedAt": "2026-12-02T14:28:56.710Z"
+    },
+    {
       "id": "3e93a0cf-c021-4fe0-ad71-b65cac7726c2",
       "type": "comment-reactions",
       "name": "Реакції під коментарями · 21",

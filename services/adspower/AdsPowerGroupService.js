@@ -44,11 +44,13 @@ export function collectUniqueGroups(items) {
 
 
 export default class AdsPowerGroupService {
+    #refresh = null;
+
     constructor({
         adsPower,
         groupsFile = "./data/adspower-groups.json",
     } = {}) {
-        if (typeof adsPower?.getProfiles !== "function") {
+        if (typeof adsPower?.getGroups !== "function") {
             throw createGroupError(
                 "Не передано коректний AdsPower",
                 "ADSPOWER_GROUPS_CONFIG_ERROR"
@@ -88,20 +90,16 @@ export default class AdsPowerGroupService {
 
 
     /**
-     * Збирає групи з усіх Profile API V2 pages і атомарно оновлює JSON.
+     * Завантажує довідник груп AdsPower і атомарно оновлює JSON.
      * @returns {Promise<Array<{groupId: string, groupName: string}>>}
      */
-    async refreshGroups({ onProfiles } = {}) {
-        const profiles = await this.adsPower.getProfiles();
-        const groups = collectUniqueGroups(profiles);
+    refreshGroups() {
+        this.#refresh ??= this.#loadAndSaveGroups().finally(() => { this.#refresh = null; });
+        return this.#refresh;
+    }
 
-        if (groups.length === 0) {
-            throw createGroupError(
-                "AdsPower не повернув жодної групи",
-                "ADSPOWER_GROUPS_EMPTY"
-            );
-        }
-        if (onProfiles) await onProfiles(profiles);
+    async #loadAndSaveGroups() {
+        const groups = collectUniqueGroups(await this.adsPower.getGroups());
 
         const directory = path.dirname(this.groupsFile);
         const temporaryFile = path.join(
@@ -110,7 +108,7 @@ export default class AdsPowerGroupService {
         );
         const output = {
             generated_at: new Date().toISOString(),
-            source: "profile-api-v2",
+            source: "group-list-v1",
             groups: groups.map((group) => ({
                 group_id: group.groupId,
                 group_name: group.groupName,

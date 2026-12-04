@@ -29,14 +29,21 @@ function pngHeader(width, height) {
 async function setup() {
     const directory = await mkdtemp(path.join(tmpdir(), "adsbot-semi-test-"));
     directories.push(directory);
-    for (const relativePath of ["Man/Set-A", "Man/Set-B", "Woman/Set-A"]) {
+    for (const relativePath of ["Man/1", "Man/2", "Man/10", "Man/15", "Man/Set-A", "Woman/1", "Woman/10"]) {
         const folder = path.join(directory, relativePath);
         await mkdir(folder, { recursive: true });
-        await Promise.all(["1.png", "2.png", "3.png"].map((file) => writeFile(path.join(folder, file), pngHeader(640, 480))));
+        const files = relativePath === "Man/15" ? ["1.png", "notes.txt"] : ["1.png", "2.png", "3.png"];
+        await Promise.all(files.map((file) => writeFile(path.join(folder, file), pngHeader(640, 480))));
     }
 
-    const profiles = ["10", "20", "30"].map((profileNo) => ({ profileNo, name: `Профіль ${profileNo}` }));
-    const profileTags = { "10": [BAN_TAG_ID, "other"], "20": [WOMAN_TAG_ID, "other"], "30": [] };
+    const profileTags = { "10": ["other"], "20": [WOMAN_TAG_ID, "other"], "30": [BAN_TAG_ID], "40": [], "50": [] };
+    const profiles = Object.entries(profileTags).map(([profileNo, tags]) => ({
+        profileNo, name: `Профіль ${profileNo}`, groupId: "existing", groupName: "Поточна група",
+        tags: tags.map((id) => ({ id })),
+    }));
+    const storedProfiles = new Map(profiles.map((row) => [row.profileNo, {
+        name: row.name, profile_no: row.profileNo, profile_id: row.profileNo, group_id: row.groupId, group_name: row.groupName,
+    }]));
     const page = {
         url: vi.fn(() => "https://www.facebook.com/"), goto: vi.fn(), evaluate: vi.fn(), waitForFunction: vi.fn(),
         isClosed: vi.fn(() => false), bringToFront: vi.fn(),
@@ -45,7 +52,7 @@ async function setup() {
     const guiService = {
         adsPower: {
             getProfileByNo: vi.fn(async (profileNo) => ({
-                profile_no: profileNo, profile_id: profileNo,
+                ...storedProfiles.get(profileNo),
                 profile_tags: profileTags[profileNo].map((id) => ({ id })),
             })),
             updateProfileTags: vi.fn(async (id, tags, mode) => {
@@ -58,22 +65,31 @@ async function setup() {
         }),
         navigateAdsPowerProfilePage: AdsBotGuiService.prototype.navigateAdsPowerProfilePage,
         closeAdsPowerProfile: vi.fn(async () => {}),
-        updateAdsPowerProfileName: vi.fn(async () => {}),
+        updateAdsPowerProfileName: vi.fn(async (id, name) => { storedProfiles.get(id).name = name; }),
+        refreshAdsPowerGroups: vi.fn(async () => [
+            { groupId: "existing", groupName: "Поточна група" }, { groupId: "new", groupName: "Нова група" },
+        ]),
+        moveAdsPowerProfiles: vi.fn(async ([id], groupId) => {
+            Object.assign(storedProfiles.get(id), { group_id: groupId, group_name: "Нова група" });
+        }),
     };
     const actions = Object.fromEntries(["changeName", "changeAvatar", "changeCover", "deletePosts", "publishPosts"]
         .map((action) => [action, vi.fn(async () => ({ success: true }))]));
-    const provider = { getCommentAccountProfiles: vi.fn(async () => ({ profiles: [
-        { firstName: "First", lastName: "Man", gender: "male", company: "Company" },
-        { firstName: "Second", lastName: "Woman", gender: "female", company: "Other" },
-    ] })) };
+    let maleDrafts = 0;
+    const provider = {
+        getCommentAccountProfiles: vi.fn(async ({ maleCount }) => ({ profiles: [maleCount
+            ? { firstName: maleDrafts++ ? "Another" : "First", lastName: "Man", gender: "male", company: "Company" }
+            : { firstName: "Second", lastName: "Woman", gender: "female", company: "Other" }] })),
+        getAlternativeField: vi.fn(async () => "New company"),
+    };
     const copyText = vi.fn();
-    const profileActivityStore = { clearBanned: vi.fn() };
+    const profileActivityStore = { clearBanned: vi.fn(), syncProfileGroups: vi.fn() };
     const manager = new SemiautomaticAccountSetupSession({ guiService, provider, actions, copyText, profileActivityStore });
     const { session } = await manager.execute("prepare", {
         profiles, geo: "GB", maleCount: 1, femaleCount: 1, photosDirectory: directory, profileNameNote: "Примітка",
     });
-    const run = (action, profileNo, extra) => manager.execute(action, { sessionId: session.id, profileNo, ...extra });
-    return { run, manager, directory, actions, page, browser, guiService, copyText, profileActivityStore };
+    const run = (action, profileNo = "10", extra) => manager.execute(action, { sessionId: session.id, profileNo, ...extra });
+    return { run, manager, directory, actions, page, browser, guiService, copyText, profileActivityStore, provider };
 }
 
 describe("Сесія напівавтоматичного оформлення", () => {
@@ -101,7 +117,7 @@ describe("Сесія напівавтоматичного оформлення",
         const retry = await run("start", "10");
         expect(guiService.openAdsPowerProfilePage).toHaveBeenLastCalledWith("10", expect.any(Object));
         expect(retry.session.remaining).toEqual({ male: 1, female: 1 });
-        expect(retry.session.queue.map(({ profileNo }) => profileNo)).toEqual(["20", "30"]);
+        expect(retry.session.queue.map(({ profileNo }) => profileNo)).toEqual(["10", "20", "30", "40", "50"]);
         await run("close");
         expect(browser.disconnect).toHaveBeenCalled();
         expect(guiService.closeAdsPowerProfile).not.toHaveBeenCalled();
@@ -111,10 +127,11 @@ describe("Сесія напівавтоматичного оформлення",
         const { run, guiService } = await setup();
         guiService.openAdsPowerProfilePage.mockRejectedValueOnce(new Error("Профіль не відкрився"));
         const failure = await run("start");
-        expect(failure.session.failedProfileNo).toBe("10");
+        expect(failure.session.active).toMatchObject({ profileNo: "10", running: false });
         expect(failure.session.queue[0].profileNo).toBe("10");
         const replacement = await run("replace");
-        expect(replacement.session.active).toMatchObject({ profileNo: "20", nameDraft: "First Man" });
+        expect(replacement.session.active).toMatchObject({ profileNo: "20", nameDraft: "Another Man", running: false });
+        expect(guiService.openAdsPowerProfilePage).toHaveBeenCalledTimes(1);
         expect(replacement.session.remaining.male).toBe(1);
         await run("close");
     });
@@ -137,48 +154,60 @@ describe("Сесія напівавтоматичного оформлення",
         expect(guiService.closeAdsPowerProfile).not.toHaveBeenCalled();
     });
 
-    it("переносить дані при заміні та змінює квоту лише після збереження", async () => {
+    it("зберігає чернетку пропущеного профілю та просуває незалежні черги після завершення", async () => {
         const { run, directory, actions, guiService, page, copyText, profileActivityStore } = await setup();
         let result = await run("start");
         expect(result.session.remaining).toEqual({ male: 1, female: 1 });
-        expect(result.session.queue.map((profile) => profile.profileNo)).toEqual(["20", "30"]);
-        expect(result.session.active.banned).toBe(true);
+        expect(result.session.active).toMatchObject({ banned: false, photoFolder: "1", photoOptions: ["1", "2", "10"] });
         expect(guiService.openAdsPowerProfilePage).toHaveBeenCalledWith("10", expect.objectContaining({ openUrl: "https://www.facebook.com/" }));
+        expect((await run("toggleBan", "10")).session.queue[0].banned).toBe(true);
         expect((await run("toggleBan", "10")).session.active.banned).toBe(false);
         expect(guiService.adsPower.updateProfileTags).toHaveBeenLastCalledWith("10", ["other"], "1");
         expect(profileActivityStore.clearBanned).toHaveBeenCalledWith("10");
-        expect((await run("toggleBan", "10")).session.active.banned).toBe(true);
         await run("copy", "10", { field: "company" });
         expect(copyText).toHaveBeenCalledWith("Company");
         await run("changeAvatar", "10");
         expect(page.goto).toHaveBeenCalledWith("https://www.facebook.com/me", expect.any(Object));
-        expect(actions.changeAvatar).toHaveBeenCalledWith({ page, imagePath: path.join(directory, "Man/Set-A/1.png") });
+        expect(actions.changeAvatar).toHaveBeenCalledWith({ page, imagePath: path.join(directory, "Man/1/1.png") });
+        expect((await run("choosePhoto", "10", { folder: "15" })).error).toContain("недоступна");
+        expect((await run("choosePhoto", "10", { folder: "10" })).session.active.photoFolder).toBe("10");
         const claimed = await takeNextPhotoSet(directory, "male", "99");
-        expect(path.basename(claimed.path)).toBe("AdsPower_99");
+        expect(claimed.path).toBe(path.join(directory, "Man/AdsPower_99"));
 
         result = await run("replace", "10", { name: "Edited Name" });
-        expect(result.session.active).toMatchObject({ profileNo: "20", nameDraft: "Edited Name", statuses: {}, persona: { company: "Company" } });
+        expect(result.session.active).toMatchObject({ profileNo: "20", nameDraft: "Another Man", photoFolder: "10", statuses: {} });
         expect(result.session.remaining.male).toBe(1);
+        result = await run("select", "20", { targetProfileNo: "10" });
+        expect(result.session.active).toMatchObject({ nameDraft: "Edited Name", statuses: { changeAvatar: { ok: true } } });
+        await run("select", "10", { targetProfileNo: "20" });
+        await run("start", "20");
         await run("changeCover", "20");
-        expect(actions.changeCover).toHaveBeenCalledWith({ page, imagePath: path.join(directory, "Man/Set-A/2.png") });
+        expect(actions.changeCover).toHaveBeenCalledWith({ page, imagePath: path.join(directory, "Man/10/2.png") });
 
-        result = await run("finalize", "20", { name: "Edited Name" });
+        result = await run("finalize", "20", { name: "Saved Name" });
         expect(result.session.remaining).toEqual({ male: 0, female: 1 });
-        expect(result.session.active).toMatchObject({ profileNo: "30", nameDraft: "Second Woman" });
-        expect(guiService.updateAdsPowerProfileName).toHaveBeenCalledWith("20", "m_Edited Name Примітка");
+        expect(result.session.active).toMatchObject({ profileNo: "40", nameDraft: "Second Woman", photoFolder: "1", running: false });
+        expect(guiService.updateAdsPowerProfileName).toHaveBeenCalledWith("20", "m_Saved Name Примітка");
         expect(guiService.adsPower.updateProfileTags).toHaveBeenCalledWith("20", ["other", MAN_TAG_ID], "1");
         expect(await readdir(path.join(directory, "Man"))).toContain("AdsPower_20");
 
-        result = await run("finalize", "30", { name: "Second Woman" });
-        expect(result.session).toMatchObject({ remaining: { male: 0, female: 0 }, active: null });
-        expect(guiService.updateAdsPowerProfileName).toHaveBeenLastCalledWith("30", "f_Second Woman Примітка");
-        expect(guiService.adsPower.updateProfileTags).toHaveBeenLastCalledWith("30", [WOMAN_TAG_ID], "2");
+        result = await run("select", "40", { targetProfileNo: "10" });
+        expect(result.session.active).toMatchObject({ nameDraft: "Edited Name", photoFolder: "2", canFinalize: false });
+        await run("select", "10", { targetProfileNo: "40" });
+        result = await run("select", "40", { targetProfileNo: "20" });
+        expect(result.session.active).toMatchObject({ done: true, nameDraft: "Saved Name", photoFolder: "AdsPower_20" });
+        await run("select", "20", { targetProfileNo: "40" });
+        result = await run("finalize", "40");
+        expect(result.session).toMatchObject({ remaining: { male: 0, female: 0 }, active: { profileNo: "40", done: true } });
+        expect(guiService.updateAdsPowerProfileName).toHaveBeenLastCalledWith("40", "f_Second Woman Примітка");
+        expect(guiService.adsPower.updateProfileTags).toHaveBeenLastCalledWith("40", [WOMAN_TAG_ID], "2");
+        expect(await readdir(path.join(directory, "Woman"))).toContain("AdsPower_40");
         expect((await run("close")).session).toBeNull();
     });
 
     it("завантажує придатні ненумеровані фото і публікує решту", async () => {
         const { run, actions, directory, page } = await setup();
-        const folder = path.join(directory, "Man/Set-A");
+        const folder = path.join(directory, "Man/1");
         await Promise.all(["1.png", "2.png", "3.png"].map((file) => rm(path.join(folder, file))));
         await Promise.all([
             writeFile(path.join(folder, "a-small.png"), pngHeader(100, 100)),
@@ -201,7 +230,7 @@ describe("Сесія напівавтоматичного оформлення",
 
     it("переходить до запасного фото, якщо номерне фото замале або API його відхилив", async () => {
         const { run, actions, directory } = await setup();
-        const folder = path.join(directory, "Man/Set-A");
+        const folder = path.join(directory, "Man/1");
         await writeFile(path.join(folder, "1.png"), pngHeader(100, 100));
         await writeFile(path.join(folder, "4.png"), pngHeader(640, 480));
         actions.changeAvatar.mockResolvedValueOnce({ success: false, status: "INVALID_IMAGE" });
@@ -211,7 +240,53 @@ describe("Сесія напівавтоматичного оформлення",
         await run("close");
     });
 
-    it("повторює невдалий крок збереження та залишає наступний профіль у черзі після помилки відкриття", async () => {
+    it("перегенеровує лише вибране поле поточного профілю", async () => {
+        const { run, provider } = await setup();
+        const result = await run("regenerate", "10", { field: "company", name: "Edited Name" });
+        expect(result.session.active).toMatchObject({ nameDraft: "Edited Name", persona: { company: "New company", gender: "male" } });
+        expect(provider.getAlternativeField).toHaveBeenCalledWith("company", expect.objectContaining({ geo: "GB", current: "Company" }));
+        const next = await run("replace");
+        expect(next.session.active.persona.company).toBe("Company");
+        const restored = await run("select", "20", { targetProfileNo: "10" });
+        expect(restored.session.active).toMatchObject({ nameDraft: "Edited Name", persona: { company: "New company" } });
+        await run("close");
+    });
+
+    it("завершує профіль без придатних фото і не повертається на початок списку", async () => {
+        const { run, directory, guiService } = await setup();
+        const folders = ["1", "2", "10"];
+        await Promise.all(folders.map((folder) => rm(path.join(directory, "Man", folder, "2.png"))));
+        await Promise.all(folders.map((folder) => rm(path.join(directory, "Man", folder, "3.png"))));
+        await run("select", "10", { targetProfileNo: "50" });
+        const refreshed = await run("photoOptions", "50");
+        expect(refreshed.session.active.photoOptions).toEqual([]);
+        const result = await run("finalize", "50");
+        expect(result.error).toBeNull();
+        expect(result.session).toMatchObject({ canReplace: false, active: { profileNo: "50", done: true } });
+        expect(guiService.openAdsPowerProfilePage).not.toHaveBeenCalled();
+        expect(await readdir(path.join(directory, "Man"))).not.toContain("AdsPower_50");
+        await run("close");
+    });
+
+    it("показує часткове збереження назви й повторює лише переміщення групи", async () => {
+        const { run, guiService, profileActivityStore } = await setup();
+        expect((await run("groups")).session.groups).toContainEqual({ groupId: "new", groupName: "Нова група" });
+        const input = { targetProfileNo: "20", profileName: "Ручна назва", groupId: "new" };
+        guiService.moveAdsPowerProfiles.mockRejectedValueOnce(new Error("Група недоступна"));
+        const failure = await run("editProfile", "10", input);
+        expect(failure.error).toContain("Не вдалося зберегти групу");
+        expect(failure.session.queue[1]).toMatchObject({ name: "Ручна назва", groupName: "Поточна група" });
+        const retry = await run("editProfile", "10", input);
+        expect(retry.session.queue[1]).toMatchObject({ name: "Ручна назва", groupName: "Нова група" });
+        expect(retry.session.active.profileNo).toBe("10");
+        expect(guiService.updateAdsPowerProfileName).toHaveBeenCalledExactlyOnceWith("20", "Ручна назва");
+        expect(profileActivityStore.syncProfileGroups).toHaveBeenCalledWith([
+            expect.objectContaining({ profile_no: "20", group_id: "new", group_name: "Нова група" }),
+        ]);
+        await run("close");
+    });
+
+    it("повторює невдалий крок збереження й не запускає автоматично наступний профіль", async () => {
         const { run, guiService, manager } = await setup();
         await run("start");
         guiService.adsPower.updateProfileTags.mockRejectedValueOnce(new Error("Помилка збереження тегу"));
@@ -220,18 +295,15 @@ describe("Сесія напівавтоматичного оформлення",
         expect(result.session.active.finalizing).toBe(true);
         expect(result.session.remaining.male).toBe(1);
 
-        guiService.openAdsPowerProfilePage.mockImplementationOnce(async (_number, { onStarted }) => {
-            onStarted();
-            throw new Error("Вкладка не відкрилась");
-        });
         result = await run("finalize", "10", { name: "First Man" });
-        expect(result.error).toContain("№20");
+        expect(result.error).toBeNull();
         expect(result.session.remaining.male).toBe(0);
-        expect(result.session.active).toBeNull();
-        expect(result.session.queue[0].profileNo).toBe("20");
+        expect(result.session.active).toMatchObject({ profileNo: "20", running: false });
+        expect(result.session.queue[0]).toMatchObject({ profileNo: "10", done: true });
         expect(guiService.updateAdsPowerProfileName).toHaveBeenCalledTimes(1);
-        expect(guiService.closeAdsPowerProfile).toHaveBeenCalledWith("20");
-        expect((await run("start")).session.active.profileNo).toBe("20");
+        expect(guiService.closeAdsPowerProfile).toHaveBeenCalledWith("10");
+        expect(guiService.openAdsPowerProfilePage).toHaveBeenCalledTimes(1);
+        expect((await run("start", "20")).session.active.profileNo).toBe("20");
         await manager.shutdown();
         expect(guiService.closeAdsPowerProfile).toHaveBeenLastCalledWith("20");
     });
@@ -255,7 +327,7 @@ describe("Сесія напівавтоматичного оформлення",
         expect(result.session.active.publishLocked).toBe(true);
         await run("publishPosts", "10");
         expect(actions.publishPosts).toHaveBeenCalledExactlyOnceWith({ page, posts: ["1.png", "2.png", "3.png"].map((file) => ({
-            mediaPaths: [path.join(directory, "Man/Set-A", file)], targetDate: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+            mediaPaths: [path.join(directory, "Man/1", file)], targetDate: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
         })) });
         expect((await run("deletePosts", "10")).session.active.publishLocked).toBe(false);
         await run("close");

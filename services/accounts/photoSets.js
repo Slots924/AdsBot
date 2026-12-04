@@ -161,7 +161,7 @@ function genderDirectory(photosDirectory, gender) {
 }
 
 
-export async function listAvailablePhotoSets(photosDirectory, gender) {
+export async function listAvailablePhotoSets(photosDirectory, gender, { numbered = false, current } = {}) {
     const directory = genderDirectory(photosDirectory, gender);
     if (!directory) return [];
 
@@ -173,8 +173,13 @@ export async function listAvailablePhotoSets(photosDirectory, gender) {
             continue;
         }
 
+        const setPath = path.join(directory, entry.name);
+        if (numbered && (!/^\d+$/.test(entry.name)
+            || (setPath !== current?.path && reservedPhotoSets.has(reservationKey(setPath)))
+            || (await listPhotoSetFiles(setPath)).length < 2)) continue;
+
         sets.push({
-            path: path.join(directory, entry.name),
+            path: setPath,
             name: entry.name,
             gender,
         });
@@ -183,8 +188,8 @@ export async function listAvailablePhotoSets(photosDirectory, gender) {
     return sets.sort((left, right) => left.name.localeCompare(
         right.name,
         "en",
-        { sensitivity: "base" }
-    ));
+        { sensitivity: "base", numeric: numbered }
+    ) || left.name.localeCompare(right.name, "en"));
 }
 
 
@@ -240,9 +245,10 @@ export async function takeNextPhotoSet(photosDirectory, gender, profileNo) {
 }
 
 
-export async function reserveNextPhotoSet(photosDirectory, gender) {
-    const sets = await listAvailablePhotoSets(photosDirectory, gender);
+export async function reserveNextPhotoSet(photosDirectory, gender, options = {}) {
+    const sets = await listAvailablePhotoSets(photosDirectory, gender, options);
     for (const next of sets) {
+        if (options.name !== undefined && next.name !== options.name) continue;
         const key = reservationKey(next.path);
         if (reservedPhotoSets.has(key)) continue;
         const reservation = Symbol();

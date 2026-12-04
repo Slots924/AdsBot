@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import path from "node:path";
 
 import { BAN_TAG_ID, MAN_TAG_ID, WOMAN_TAG_ID } from "../../config.js";
 import changeFacebookName from "../../facebook/api-workflows/accounts/changeFacebookName.js";
@@ -8,7 +9,7 @@ import clearProfilePosts from "../../facebook/api-workflows/profile/clearProfile
 import publishProfilePostsWithDates from "../../facebook/api-workflows/profile/publishProfilePostsWithDates.js";
 import { ensureFacebookPage } from "../../facebook/api/runtime.js";
 import buildAdsPowerProfileName from "../accounts/buildAdsPowerProfileName.js";
-import { classifyPhotoFiles, listPhotoSetFiles, renamePhotoSet, reserveNextPhotoSet } from "../accounts/photoSets.js";
+import { classifyPhotoFiles, listAvailablePhotoSets, listPhotoSetFiles, renamePhotoSet, reserveNextPhotoSet } from "../accounts/photoSets.js";
 import createRandomPostDates from "../accounts/randomPostDates.js";
 import { redactString } from "../logging/AppLogger.js";
 import hasBanTag from "../profile/tags/hasBanTag.js";
@@ -73,15 +74,23 @@ export default class SemiautomaticAccountSetupSession {
     }
 
     snapshot() {
-        const { id, queue, remaining, active, assignment, failedProfileNo } = this.#session;
+        const { id, queue, remaining, selected, opened, photos, groups } = this.#session;
+        const photoQueue = photos[selected?.persona?.gender];
         return {
-            id, queue: [...queue], remaining: { ...remaining }, failedProfileNo,
-            active: active && {
-                profileNo: active.profileNo, name: active.name, banned: active.banned,
-                finalizing: Boolean(active.finalization), statuses: { ...active.statuses },
-                publishLocked: active.publishLocked,
-                persona: { ...assignment.persona },
-                nameDraft: assignment.nameDraft,
+            id, remaining: { ...remaining }, groups,
+            queue: queue.map(({ profileNo, name, groupId, groupName, banned, done }) =>
+                ({ profileNo, name, groupId, groupName, banned, done })),
+            canReplace: Boolean(this.nextEligible(selected)),
+            active: selected && {
+                profileNo: selected.profileNo, name: selected.name, banned: selected.banned, done: selected.done,
+                finalizing: Boolean(selected.finalization), statuses: { ...selected.statuses },
+                running: opened?.profileNo === selected.profileNo && opened.browser?.connected !== false,
+                publishLocked: selected.publishLocked,
+                persona: selected.persona && { ...selected.persona },
+                nameDraft: selected.nameDraft,
+                canFinalize: Boolean(selected.persona && remaining[selected.persona.gender] > 0 && !selected.done && !selected.banned),
+                photoFolder: selected.done ? selected.usedPhotoFolder : photoQueue?.current?.name,
+                photoOptions: selected.done ? [] : photoQueue?.options,
             },
         };
     }
@@ -104,8 +113,14 @@ export default class SemiautomaticAccountSetupSession {
     async handle(action, input) {
         if (action === "prepare") {
             if (this.#session) throw new Error("Сесію оформлення профілів уже відкрито");
-            await this.prepare(input);
-            return { session: this.snapshot() };
+            try {
+                await this.prepare(input);
+                return { session: this.snapshot() };
+            } catch (error) {
+                this.releasePhotos();
+                this.#session = null;
+                throw error;
+            }
         }
         try {
             await this.run(action, input);
@@ -120,10 +135,10 @@ export default class SemiautomaticAccountSetupSession {
         if (!this.#dismissal) {
             this.#dismissal = (async () => {
                 await this.#inFlight?.catch(() => {});
-                const { active, assignment } = this.#session;
+                const { opened } = this.#session;
+                this.releasePhotos();
                 this.#session = null;
-                assignment?.photoSet?.release();
-                await active?.browser?.disconnect().catch(() => {});
+                await opened?.browser?.disconnect().catch(() => {});
             })().finally(() => { this.#dismissal = null; });
         }
         await this.#dismissal;
@@ -135,84 +150,210 @@ export default class SemiautomaticAccountSetupSession {
         await this.#inFlight?.catch(() => {});
         await this.#dismissal;
         if (!this.#session) return;
-        await this.closeActive();
-        this.#session.assignment?.photoSet?.release();
-        this.#session = null;
+        try {
+            await this.closeOpened();
+        } finally {
+            this.releasePhotos();
+            this.#session = null;
+        }
+    }
+
+    releasePhotos() {
+        for (const queue of Object.values(this.#session?.photos ?? {})) queue.current?.release();
     }
 
     async prepare({ profiles, geo, namesGeo, companiesGeo, universitiesGeo, professionsGeo,
         maleCount, femaleCount, photosDirectory, profileNameNote }) {
         const queue = [...new Map((Array.isArray(profiles) ? profiles : [])
             .filter((profile) => /^\d+$/.test(String(profile?.profileNo ?? "")))
-            .map(({ profileNo, name }) => [String(profileNo), { profileNo: String(profileNo), name: String(name ?? "") }])).values()];
+            .map(({ profileNo, name, groupId, groupName, tags }) => [String(profileNo), {
+                profileNo: String(profileNo), name: String(name ?? ""),
+                groupId: String(groupId ?? ""), groupName: String(groupName ?? ""),
+                banned: hasBanTag({ profile_tags: tags }), done: false,
+                statuses: {}, publishLocked: false, photoPaths: new Map(), unusedPhotoCandidates: new Set(),
+            }])).values()];
         const total = maleCount + femaleCount;
         if (![maleCount, femaleCount].every((count) => Number.isInteger(count) && count >= 0)
             || total < 1 || total > queue.length) {
             throw new Error("Вкажіть кількість акаунтів у межах вибраних профілів");
         }
         if (!this.guiService.adsPower) throw new Error("AdsPower не підключено");
-        const generated = await this.provider.getCommentAccountProfiles({
-            geo, namesGeo, companiesGeo, universitiesGeo, professionsGeo, maleCount, femaleCount,
-        });
-        const personas = generated.profiles.map(({ gender, firstName, lastName, company, profession, university }) => ({
-            gender, firstName, lastName, company, profession, university,
-        }));
         this.#session = {
-            id: randomUUID(), queue, personas, remaining: { male: maleCount, female: femaleCount },
+            id: randomUUID(), queue, remaining: { male: maleCount, female: femaleCount },
+            regions: { geo, namesGeo, companiesGeo, universitiesGeo, professionsGeo },
             photosDirectory: String(photosDirectory ?? ""), note: String(profileNameNote ?? "").trim().replace(/\s+/g, " "),
-            active: null, assignment: null, failedProfileNo: null,
+            selected: null, opened: null, photos: { male: {}, female: {} }, groups: null,
         };
+        await this.select(this.nextEligible(null) ?? queue[0]);
     }
 
     async run(action, input) {
         const session = this.#session;
-        const { active, assignment } = session;
-        if (action === "replace" && !active && session.failedProfileNo && session.queue.length > 1) {
-            session.queue.shift();
-            return this.openNext();
-        }
-        if (action === "start" && !active) return this.openNext();
-        if (!active || input.profileNo !== active.profileNo) throw new Error("Активний профіль змінився");
-        if (action === "start") return this.reopenActive(active);
-        if (action === "finalize") return this.finalize(input.name);
-        if (active.finalization) throw new Error("Завершіть збереження профілю");
+        const { selected } = session;
+        if (input.profileNo !== selected?.profileNo) throw new Error("Вибраний профіль змінився");
+        if (action === "finalize") return this.finalize(selected, input.name);
+        if (selected.finalization) throw new Error("Завершіть збереження профілю");
+        this.saveNameDraft(selected, input.name);
+        if (action === "select") return this.select(this.findRow(input.targetProfileNo));
         if (action === "replace") {
-            if (!session.queue.length) throw new Error("У черзі немає профілю для заміни");
-            assignment.nameDraft = String(input.name ?? assignment.nameDraft);
-            await this.closeActive();
-            return this.openNext();
+            const next = this.nextEligible(selected);
+            if (next) await this.select(next);
+            return;
         }
-        if (action === "toggleBan") return this.toggleBan();
-        if (action === "copy" && copyFields.has(input.field)) {
-            return this.copyText(assignment.persona[input.field] ?? "");
+        if (action === "groups") {
+            session.groups = await this.guiService.refreshAdsPowerGroups();
+            return;
         }
-        if (Object.hasOwn(facebookActions, action)) return this.performFacebookAction(action, input.name);
+        if (action === "editProfile") return this.editProfile(this.findRow(input.targetProfileNo), input);
+        if (action === "toggleBan") return this.toggleBan(selected);
+        if (action === "copy" && copyFields.has(input.field) && selected.persona) {
+            return this.copyText(selected.persona[input.field] ?? "");
+        }
+        if (!this.isEligible(selected) || !selected.persona) throw new Error("Цей профіль недоступний для оформлення");
+        if (action === "start") return this.start(selected);
+        if (action === "regenerate") return this.regenerate(selected, input.field);
+        if (action === "photoOptions") return this.updatePhotoQueue(selected.persona.gender);
+        if (action === "choosePhoto") return this.choosePhoto(selected.persona.gender, input.folder);
+        if (Object.hasOwn(facebookActions, action)) {
+            if (session.opened?.profileNo !== selected.profileNo || session.opened.browser?.connected === false) {
+                throw new Error("Спочатку запустіть вибраний профіль");
+            }
+            return this.performFacebookAction(action, selected, session.opened.page);
+        }
         throw new Error("Невідома дія оформлення профілю");
     }
 
-    async openNext() {
-        if (this.#dismissal || this.#stopping) return;
-        const session = this.#session;
-        const next = session.queue[0];
-        const persona = session.personas[0];
-        if (!next || !persona) return;
-        session.failedProfileNo = next.profileNo;
-        if (!session.assignment) {
-            const photoSet = await reserveNextPhotoSet(session.photosDirectory, persona.gender);
-            session.assignment = { persona, photoSet, nameDraft: `${persona.firstName} ${persona.lastName}` };
-        }
+    findRow(profileNo) {
+        const row = this.#session.queue.find((item) => item.profileNo === profileNo);
+        if (!row) throw new Error("Профіль відсутній у черзі");
+        return row;
+    }
 
-        const profile = await this.guiService.adsPower.getProfileByNo(next.profileNo);
-        if (!profile.profile_id) throw new Error("У профілю відсутній ID AdsPower");
+    isEligible(row) {
+        if (!row || row.done || row.banned) return false;
+        const { remaining } = this.#session;
+        return row.persona ? remaining[row.persona.gender] > 0 : remaining.male + remaining.female > 0;
+    }
+
+    nextEligible(row) {
+        const { queue } = this.#session;
+        return queue.slice(queue.indexOf(row) + 1).find((item) => this.isEligible(item));
+    }
+
+    saveNameDraft(row, name) {
+        if (row?.persona && !row.done && name !== undefined) row.nameDraft = String(name).slice(0, 200);
+    }
+
+    async select(row) {
+        const session = this.#session;
+        session.selected = row;
+        if (!row || row.done) return;
+        if (!row.persona && session.remaining.male + session.remaining.female > 0) {
+            const gender = session.remaining.male > 0 ? "male" : "female";
+            const { profiles: [persona] } = await this.provider.getCommentAccountProfiles({
+                ...session.regions, maleCount: Number(gender === "male"), femaleCount: Number(gender === "female"),
+            });
+            if (!persona || persona.gender !== gender) throw new Error("Не вдалося підібрати дані профілю");
+            const { firstName, lastName, company, profession, university } = persona;
+            row.persona = { gender, firstName, lastName, company, profession, university };
+            row.nameDraft = `${firstName} ${lastName}`;
+        }
+        if (row.persona && !session.photos[row.persona.gender].options) await this.updatePhotoQueue(row.persona.gender);
+    }
+
+    async regenerate(row, field) {
+        if (field !== "name" && !copyFields.has(field)) throw new Error("Невідоме поле профілю");
+        const value = await this.provider.getAlternativeField(field, {
+            ...this.#session.regions, gender: row.persona.gender,
+            current: field === "name" ? row.nameDraft : row.persona[field],
+        });
+        if (field === "name") {
+            const { firstName, lastName } = value;
+            Object.assign(row.persona, { firstName, lastName });
+            row.nameDraft = `${firstName} ${lastName}`;
+        } else {
+            row.persona[field] = value;
+        }
+    }
+
+    async updatePhotoQueue(gender) {
+        const { photos, photosDirectory } = this.#session;
+        const queue = photos[gender];
+        const options = { numbered: true, current: queue.current };
+        const sets = await listAvailablePhotoSets(photosDirectory, gender, options);
+        if (queue.current && !sets.some((set) => set.path === queue.current.path)) {
+            queue.current.release();
+            queue.current = null;
+        }
+        queue.current ??= await reserveNextPhotoSet(photosDirectory, gender, { numbered: true });
+        queue.options = sets.map((set) => set.name);
+    }
+
+    async choosePhoto(gender, name) {
+        if (typeof name !== "string" || !/^\d+$/.test(name)) throw new Error("Виберіть номерну папку фото");
+        const { photos, photosDirectory } = this.#session;
+        const queue = photos[gender];
+        if (queue.current?.name !== name) {
+            const next = await reserveNextPhotoSet(photosDirectory, gender, { numbered: true, name });
+            if (!next) {
+                await this.updatePhotoQueue(gender);
+                throw new Error("Ця папка фото більше недоступна");
+            }
+            queue.current?.release();
+            queue.current = next;
+        }
+        await this.updatePhotoQueue(gender);
+        if (queue.current?.name !== name) throw new Error("Ця папка фото більше недоступна");
+    }
+
+    async readProfile(row) {
+        const profile = await this.guiService.adsPower.getProfileByNo(row.profileNo);
+        if (!profile?.profile_id) throw new Error("У профілю відсутній ID AdsPower");
+        row.name = String(profile.name ?? row.name);
+        row.groupId = String(profile.group_id ?? row.groupId);
+        row.groupName = String(profile.group_name ?? row.groupName);
+        row.banned = hasBanTag(profile);
+        return profile;
+    }
+
+    async editProfile(row, input) {
+        const name = String(input.profileName ?? "").trim();
+        const groupId = String(input.groupId ?? "");
+        if (!name || name.length > 100) throw new Error("Введіть назву профілю до 100 символів");
+        const group = this.#session.groups?.find((item) => item.groupId === groupId);
+        if (groupId !== row.groupId && !group) throw new Error("Виберіть групу AdsPower зі списку");
+        const previousGroupId = row.groupId;
+        const profile = await this.readProfile(row);
+        if (name !== row.name) {
+            try {
+                await this.guiService.updateAdsPowerProfileName(profile.profile_id, name);
+                row.name = name;
+            } catch (error) {
+                throw new Error(`Не вдалося зберегти назву. ${safeText(error.message)}`);
+            }
+        }
+        if (groupId !== previousGroupId && groupId !== row.groupId) {
+            try {
+                await this.guiService.moveAdsPowerProfiles([profile.profile_id], groupId);
+                row.groupId = groupId;
+                row.groupName = group.groupName;
+                await this.profileActivityStore?.syncProfileGroups?.([{
+                    ...profile, name: row.name, group_id: groupId, group_name: row.groupName,
+                }]);
+            } catch (error) {
+                throw new Error(`Не вдалося зберегти групу. ${safeText(error.message)}`);
+            }
+        }
+    }
+
+    async start(row) {
+        const session = this.#session;
+        if (session.opened?.profileNo === row.profileNo) return this.reopenActive(session.opened);
+        await this.readProfile(row);
+        if (row.banned) throw new Error("Профіль забанений");
         if (this.#dismissal || this.#stopping) return;
-        const opened = await this.launch(next.profileNo);
-        session.failedProfileNo = null;
-        session.queue.shift();
-        session.active = {
-            ...opened, profileNo: next.profileNo, profileId: profile.profile_id,
-            name: String(profile.name ?? next.name), banned: hasBanTag(profile), statuses: {}, publishLocked: false,
-            photoPaths: new Map(), unusedPhotoCandidates: new Set(),
-        };
+        await this.closeOpened();
+        session.opened = { ...await this.launch(row.profileNo), profileNo: row.profileNo };
     }
 
     async reopenActive(active) {
@@ -241,67 +382,64 @@ export default class SemiautomaticAccountSetupSession {
         }
     }
 
-    async closeActive() {
-        const { active } = this.#session;
-        if (!active) return;
+    async closeOpened() {
+        const { opened } = this.#session;
+        if (!opened) return;
         try {
-            await this.guiService.closeAdsPowerProfile(active.profileNo);
+            await this.guiService.closeAdsPowerProfile(opened.profileNo);
         } catch (error) {
-            if (active.browser?.connected !== false) throw error;
+            if (opened.browser?.connected !== false) throw error;
         }
-        this.#session.active = null;
-        await active.browser?.disconnect().catch(() => {});
+        this.#session.opened = null;
+        await opened.browser?.disconnect().catch(() => {});
     }
 
-    async toggleBan() {
-        const { active } = this.#session;
+    async toggleBan(row) {
         const { adsPower } = this.guiService;
-        const profile = await adsPower.getProfileByNo(active.profileNo);
-        if (hasBanTag(profile)) {
-            await adsPower.updateProfileTags(active.profileId, tagIds(profile).filter((id) => id !== String(BAN_TAG_ID)), "1");
-            active.banned = false;
-            await this.profileActivityStore?.clearBanned(active.profileNo);
+        const profile = await this.readProfile(row);
+        if (row.banned) {
+            await adsPower.updateProfileTags(profile.profile_id, tagIds(profile).filter((id) => id !== String(BAN_TAG_ID)), "1");
+            row.banned = false;
+            await this.profileActivityStore?.clearBanned(row.profileNo);
         } else {
             await markProfileAsBanned(adsPower, profile);
-            active.banned = true;
+            row.banned = true;
         }
     }
 
-    async performFacebookAction(action, name) {
-        const { active, assignment } = this.#session;
-        const { page } = active;
+    async performFacebookAction(action, row, page) {
+        const { persona } = row;
+        const photoSet = this.#session.photos[persona.gender].current;
         try {
             if (Object.hasOwn(photoActions, action)) {
-                active.statuses[action] = await this.changeProfilePhoto(action, active, assignment);
+                row.statuses[action] = await this.changeProfilePhoto(action, row, page, photoSet);
                 return;
             }
-            const options = await this.facebookActionOptions(action, name, active, assignment);
-            if (action === "publishPosts") active.publishLocked = true;
+            const options = await this.facebookActionOptions(action, row, page, photoSet);
+            if (action === "publishPosts") row.publishLocked = true;
             const result = await this.actions[action]({ page, ...options });
             if (action === "deletePosts" && result.success) {
-                active.publishLocked = false;
-                delete active.statuses.publishPosts;
+                row.publishLocked = false;
+                delete row.statuses.publishPosts;
             }
-            active.statuses[action] = { ok: result.success === true, message: result.success ? "" : actionFailure(result) };
+            row.statuses[action] = { ok: result.success === true, message: result.success ? "" : actionFailure(result) };
         } catch (error) {
-            active.statuses[action] = { ok: false, message: safeText(error.message) };
+            row.statuses[action] = { ok: false, message: safeText(error.message) };
         }
     }
 
-    async facebookActionOptions(action, name, active, assignment) {
-        const { page } = active;
+    async facebookActionOptions(action, row, page, photoSet) {
         if (action === "changeName") {
-            assignment.nameDraft = String(name ?? assignment.nameDraft);
-            const { firstName, lastName } = parseName(assignment.nameDraft, assignment.persona);
+            const { firstName, lastName } = parseName(row.nameDraft, row.persona);
             return { firstName, lastName };
         }
         if (action === "deletePosts") {
             await ensureFacebookPage(page, { url: facebookMe });
             return {};
         }
-        if (active.publishLocked) throw new Error("Публікацію вже запускали. Перевірте пости у Facebook");
-        const files = await this.readPhotoSet(assignment);
-        const usedPaths = new Set(active.photoPaths.values());
+        if (row.publishLocked) throw new Error("Публікацію вже запускали. Перевірте пости у Facebook");
+        const files = await this.readPhotoSet(photoSet, row.persona.gender);
+        const usedPaths = new Set(row.photoPaths.values());
         const postFiles = files.filter((filePath) => !usedPaths.has(filePath));
         if (!postFiles.length) throw new Error("Усі фото з набору вже використано для аватарки або обкладинки");
         const dates = createRandomPostDates(postFiles.length);
@@ -309,24 +447,24 @@ export default class SemiautomaticAccountSetupSession {
         return { posts: postFiles.map((filePath, index) => ({ mediaPaths: [filePath], targetDate: dates[index] })) };
     }
 
-    async readPhotoSet(assignment) {
-        if (!assignment.photoSet) {
-            const folder = assignment.persona.gender === "female" ? "Woman" : "Man";
+    async readPhotoSet(photoSet, gender) {
+        if (!photoSet) {
+            const folder = gender === "female" ? "Woman" : "Man";
             throw new Error(`У вибраній папці немає вільного набору в ${folder}`);
         }
-        const files = await listPhotoSetFiles(assignment.photoSet.path);
-        if (!files.length) throw new Error("У наборі немає фото у форматі JPG, JPEG, PNG або WEBP");
+        const files = await listPhotoSetFiles(photoSet.path);
+        if (files.length < 2) throw new Error("У наборі потрібно щонайменше два фото у форматі JPG, JPEG, PNG або WEBP");
         return files;
     }
 
-    async changeProfilePhoto(action, active, assignment) {
-        const { page, photoPaths, unusedPhotoCandidates } = active;
-        const classified = classifyPhotoFiles(await this.readPhotoSet(assignment));
+    async changeProfilePhoto(action, row, page, photoSet) {
+        const { photoPaths, unusedPhotoCandidates } = row;
+        const classified = classifyPhotoFiles(await this.readPhotoSet(photoSet, row.persona.gender));
         const role = action === "changeAvatar" ? "avatar" : "cover";
         const usedPaths = new Set([...photoPaths].filter(([key]) => key !== role).map(([, filePath]) => filePath));
         const preferred = classified[photoActions[action]];
         const candidate = usedPaths.has(preferred) ? null : preferred;
-        const fallbackPool = [...new Set([...classified.rest, ...unusedPhotoCandidates])];
+        const fallbackPool = [...new Set([...classified.rest, ...classified.all.filter((file) => unusedPhotoCandidates.has(file))])];
         let result;
         const { step, unusedCandidate } = await tryProfilePhoto({
             page, role, candidate, fallbackPool, usedPaths,
@@ -347,46 +485,57 @@ export default class SemiautomaticAccountSetupSession {
         return { ok: false, message: result && actionFailure(result) || step.reason || step.error || "Не вдалося оновити фото" };
     }
 
-    async finalize(name) {
+    async finalize(row, name) {
         const session = this.#session;
-        const { active, assignment } = session;
-        const { persona, photoSet } = assignment;
-        const { adsPower } = this.guiService;
-        if (!active.finalization) {
-            const parsed = parseName(name, persona);
+        if (!row.persona || !this.isEligible(row)) throw new Error("Цей профіль недоступний для завершення");
+        const { persona } = row;
+        const queue = session.photos[persona.gender];
+        if (!row.finalization) {
+            this.saveNameDraft(row, name);
+            const parsed = parseName(row.nameDraft, persona);
             const length = parsed.firstName.length + parsed.lastName.length + 3 + (session.note ? session.note.length + 1 : 0);
             if (length > 100) throw new Error("Назва профілю з приміткою має містити до 100 символів");
+            const profile = await this.readProfile(row);
+            if (row.banned) throw new Error("Профіль забанений");
             const baseName = buildAdsPowerProfileName(parsed);
             const fullName = session.note ? `${baseName} ${session.note}` : baseName;
-            active.finalization = { fullName, renamed: false, tagged: false, photoFolderRenamed: false };
+            if (queue.current) await this.readPhotoSet(queue.current, persona.gender);
+            row.finalization = { fullName, profileId: profile.profile_id, photoSet: queue.current };
         }
-        const steps = active.finalization;
+        const steps = row.finalization;
         if (!steps.renamed) {
-            await this.guiService.updateAdsPowerProfileName(active.profileId, steps.fullName);
+            await this.guiService.updateAdsPowerProfileName(steps.profileId, steps.fullName);
             steps.renamed = true;
-            active.name = steps.fullName;
+            row.name = steps.fullName;
         }
         if (!steps.tagged) {
-            const profile = await adsPower.getProfileByNo(active.profileNo);
+            const { adsPower } = this.guiService;
+            const profile = await adsPower.getProfileByNo(row.profileNo);
             const targetId = String(persona.gender === "female" ? WOMAN_TAG_ID : MAN_TAG_ID);
             const oppositeId = String(persona.gender === "female" ? MAN_TAG_ID : WOMAN_TAG_ID);
             const ids = tagIds(profile);
             if (ids.includes(oppositeId)) {
-                await adsPower.updateProfileTags(active.profileId, [...new Set([...ids.filter((id) => id !== oppositeId), targetId])], "1");
-            } else {
+                await adsPower.updateProfileTags(steps.profileId, [...new Set([...ids.filter((id) => id !== oppositeId), targetId])], "1");
+            } else if (!ids.includes(targetId)) {
                 await markProfileGender(adsPower, profile, persona.gender);
             }
             steps.tagged = true;
         }
-        if (photoSet && !steps.photoFolderRenamed) {
-            await renamePhotoSet(photoSet.path, active.profileNo);
-            steps.photoFolderRenamed = true;
-            photoSet.release();
+        if (steps.photoSet && !row.usedPhotoFolder) {
+            row.usedPhotoFolder = path.basename(await renamePhotoSet(steps.photoSet.path, row.profileNo));
+            steps.photoSet.release();
+            queue.current = null;
+            queue.options = null;
         }
-        await this.closeActive();
+        if (session.opened?.profileNo === row.profileNo) await this.closeOpened();
         session.remaining[persona.gender] -= 1;
-        session.personas.shift();
-        session.assignment = null;
-        return this.openNext();
+        row.done = true;
+        delete row.finalization;
+        try {
+            if (!queue.options) await this.updatePhotoQueue(persona.gender);
+        } finally {
+            const next = this.nextEligible(row);
+            if (next && !this.#dismissal && !this.#stopping) await this.select(next);
+        }
     }
 }

@@ -425,8 +425,8 @@ class AdsPower {
 
 
     async getGroups() {
-        const limit = 100;
-        const groups = [];
+        const limit = 2000;
+        const groups = new Map();
         let page = 1;
 
         try {
@@ -437,8 +437,8 @@ class AdsPower {
                     url,
                     null,
                     {
-                        page: String(page),
-                        page_size: String(limit),
+                        page,
+                        page_size: limit,
                     }
                 );
                 const result = response.data;
@@ -457,16 +457,28 @@ class AdsPower {
                     );
                 }
 
-                groups.push(...currentGroups);
-
-                if (currentGroups.length < limit) {
+                if (result.data.page != null && Number(result.data.page) !== page) {
+                    throw new Error("AdsPower повернув іншу сторінку груп");
+                }
+                const previousCount = groups.size;
+                for (const group of currentGroups) {
+                    const id = String(group?.group_id ?? "").trim();
+                    if (!id || typeof group.group_name !== "string") {
+                        throw new Error("AdsPower повернув групу в некоректному форматі");
+                    }
+                    groups.set(id, group);
+                }
+                const returnedLimit = Number(result.data.page_size);
+                const effectiveLimit = returnedLimit > 0 ? Math.min(returnedLimit, limit) : limit;
+                if (currentGroups.length < effectiveLimit) {
                     break;
                 }
+                if (groups.size === previousCount) throw new Error("AdsPower повторив сторінку груп");
 
                 page += 1;
             }
 
-            return groups;
+            return [...groups.values()];
         } catch (error) {
             const status = error.response?.status;
             const responseData = error.response?.data;

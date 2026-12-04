@@ -34,10 +34,10 @@ try {
         groups: [{ group_id: "old", group_name: "[US] Old" }],
     }));
 
-    let profilesCalls = 0;
+    let groupCalls = 0;
     const adsPower = {
-        async getProfiles() {
-            profilesCalls += 1;
+        async getGroups() {
+            groupCalls += 1;
             return [
                 { group_id: "2", group_name: "[HU] Hungary" },
                 { group_id: "1", group_name: "[CZ] Czechia" },
@@ -58,9 +58,9 @@ try {
         { groupId: "1", groupName: "[CZ] Czechia" },
         { groupId: "2", groupName: "[HU] Hungary" },
     ]);
-    assert.equal(profilesCalls, 1);
+    assert.equal(groupCalls, 1);
     const savedGroups = JSON.parse(await readFile(groupsFile, "utf8"));
-    assert.equal(savedGroups.source, "profile-api-v2");
+    assert.equal(savedGroups.source, "group-list-v1");
     assert.equal(savedGroups.groups.length, 2);
 
     const creative = {

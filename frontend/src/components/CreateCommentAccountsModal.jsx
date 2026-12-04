@@ -115,7 +115,8 @@ export default function CreateCommentAccountsModal({
             };
             if (isSemiautomatic) {
                 const result = await unwrap(window.adsBot.semiautomaticAccountSetupAction("prepare", {
-                    ...setup, profiles: semiautomaticProfiles.map(({ profileNo, name }) => ({ profileNo, name })),
+                    ...setup, profiles: semiautomaticProfiles.map(({ profileNo, name, groupId, groupName, tags }) =>
+                        ({ profileNo, name, groupId, groupName, tags })),
                 }));
                 setSession(result.session);
                 return;

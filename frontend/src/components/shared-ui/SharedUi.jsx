@@ -41,6 +41,7 @@ export function UiSelect({
     const listboxId = useId();
     const [open, setOpen] = useState(defaultOpen);
     const [query, setQuery] = useState("");
+    const [optionIndex, setOptionIndex] = useState(-1);
     const [menuStyle, setMenuStyle] = useState({});
     const selected = items.find((item) => String(item.id) === String(value));
     const visible = useMemo(() => {
@@ -49,10 +50,15 @@ export function UiSelect({
     }, [items, query]);
 
     useEffect(() => {
+        if (open && optionIndex >= 0) menu.current?.children[optionIndex]?.scrollIntoView?.({ block: "nearest" });
+    }, [open, optionIndex]);
+
+    useEffect(() => {
         const close = (event) => {
             if (!root.current?.contains(event.target) && !menu.current?.contains(event.target)) {
                 setOpen(false);
                 setQuery("");
+                setOptionIndex(-1);
             }
         };
         document.addEventListener("mousedown", close);
@@ -89,8 +95,18 @@ export function UiSelect({
 
     const options = open && !disabled && <div ref={menu} id={listboxId} className={`ui-select-menu ${portal ? "portal" : ""}`} style={portal ? menuStyle : undefined} role="listbox" onMouseDown={(event) => event.stopPropagation()}>
         {visible.length === 0 && <div className="ui-select-empty">{emptyText}</div>}
-        {visible.map((item) => <button type="button" role="option" aria-selected={String(item.id) === String(value)} key={item.id} className={`ui-select-option ${String(item.id) === String(value) ? "selected" : ""}`} onClick={() => { onChange(item.id); setQuery(""); setOpen(false); }}>{item.name}</button>)}
+        {visible.map((item, index) => <button type="button" role="option" id={`${listboxId}-option-${index}`}
+            aria-selected={String(item.id) === String(value)} key={item.id}
+            className={`ui-select-option ${String(item.id) === String(value) ? "selected" : ""} ${index === optionIndex ? "active" : ""}`}
+            onClick={() => choose(item)}>{item.name}</button>)}
     </div>;
+
+    function choose(item) {
+        onChange(item.id);
+        setQuery("");
+        setOptionIndex(-1);
+        setOpen(false);
+    }
 
     return <div ref={root} className={`ui-select ${open ? "open" : ""}`}>
         <div className={`ui-select-trigger ${disabled ? "disabled" : ""}`}>
@@ -102,29 +118,39 @@ export function UiSelect({
                 aria-autocomplete="list"
                 aria-controls={listboxId}
                 aria-expanded={open}
+                aria-activedescendant={open && visible[optionIndex] ? `${listboxId}-option-${optionIndex}` : undefined}
                 disabled={disabled}
                 value={open ? query : (selected?.name ?? "")}
                 placeholder={open ? searchPlaceholder : placeholder}
                 onFocus={() => {
                     if (disabled) return;
                     setQuery("");
+                    setOptionIndex(-1);
                     setOpen(true);
                 }}
                 onChange={(event) => {
                     setQuery(event.target.value);
+                    setOptionIndex(-1);
                     setOpen(true);
                 }}
                 onKeyDown={(event) => {
                     if (event.key === "Escape") {
                         setOpen(false);
                         setQuery("");
+                        setOptionIndex(-1);
                         input.current?.blur();
+                    }
+                    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                        event.preventDefault();
+                        setOpen(true);
+                        if (!visible.length) return;
+                        setOptionIndex((index) => event.key === "ArrowDown"
+                            ? (index + 1) % visible.length
+                            : (index <= 0 ? visible.length - 1 : index - 1));
                     }
                     if (event.key === "Enter" && open && visible[0]) {
                         event.preventDefault();
-                        onChange(visible[0].id);
-                        setOpen(false);
-                        setQuery("");
+                        choose(visible[optionIndex] ?? visible[0]);
                     }
                 }}
             />
@@ -136,6 +162,7 @@ export function UiSelect({
                 onClick={() => {
                     if (disabled) return;
                     setQuery("");
+                    setOptionIndex(-1);
                     if (open) {
                         setOpen(false);
                         input.current?.blur();

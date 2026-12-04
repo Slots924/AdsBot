@@ -168,6 +168,7 @@
     cursor: pointer;
 }
 .ui-select-option:hover,
+.ui-select-option.active,
 .ui-select-option.selected { background: #1b2033; }
 .ui-select-empty { padding: 10px; color: var(--ui-text-muted); font-size: 14px; }
 .ui-domain-change { display: grid; gap: 14px; }
