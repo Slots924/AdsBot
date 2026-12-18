@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { billingRuntimeModuleChunks, buildBillingPaymentSettingsUrl } from "../../facebook/api/billingResources.js";
 
-import puppeteer from "puppeteer-core";
+import puppeteer from "../browser/puppeteer.js";
 
 import configureFacebookAutomationWindow
     from "../../facebook/browser/configureFacebookAutomationWindow.js";

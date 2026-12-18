@@ -2,7 +2,7 @@ import "dotenv/config";
 
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
-import puppeteer from "puppeteer-core";
+import puppeteer from "../../services/browser/puppeteer.js";
 
 import createFacebookApiClients
     from "../../facebook/api/createFacebookApiClients.js";

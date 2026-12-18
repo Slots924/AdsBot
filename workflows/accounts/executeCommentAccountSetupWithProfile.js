@@ -2,7 +2,7 @@ import finalizeSetupMetadata from "./finalizeSetupMetadata.js";
 import path from "node:path";
 import BrowserTrace from "../../services/logging/BrowserTrace.js";
 
-import puppeteer from "puppeteer-core";
+import puppeteer from "../../services/browser/puppeteer.js";
 
 import configureFacebookAutomationWindow
     from "../../facebook/browser/configureFacebookAutomationWindow.js";

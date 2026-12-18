@@ -1,7 +1,7 @@
 import "dotenv/config";
 
 import { randomUUID } from "node:crypto";
-import puppeteer from "puppeteer-core";
+import puppeteer from "../../services/browser/puppeteer.js";
 
 import AdsPower from "../../classes/AdsPower.js";
 import getAboutSectionTokens

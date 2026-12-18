@@ -2,7 +2,7 @@ import "dotenv/config";
 import { mkdirSync, appendFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import puppeteer from "puppeteer-core";
+import puppeteer from "../../services/browser/puppeteer.js";
 import AdsPower from "../../classes/AdsPower.js";
 import configureFacebookAutomationWindow from "../../facebook/browser/configureFacebookAutomationWindow.js";
 import openPageWithoutPopups from "../../facebook/actions/openPageWithoutPopups.js";

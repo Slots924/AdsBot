@@ -54,3 +54,17 @@ cookie, User-Agent і Page token у GUI не повертаються.
 ## Секретні дані
 
 Не додавати до Git `.env`, access tokens, Facebook session cookies, Page access tokens, логіни й паролі проксі або дані профілів. Реальні `accounts.json` і `proxies.json` ігноруються Git. У документації, тестах і логах дозволені лише явно несправжні placeholders.
+
+## Браузерний рушій
+
+Браузерні workflow, GUI та ручні сценарії використовують
+`rebrowser-puppeteer-core@25.16.0` через спільний модуль
+`services/browser/puppeteer.js`. Потрібен Node.js 22.12 або новіший.
+Модуль задає `REBROWSER_PATCHES_RUNTIME_FIX_MODE=addBinding` перед
+завантаженням бібліотеки, щоб зберегти доступ до Main World та Facebook
+`window.require`. Режим `alwaysIsolated` несумісний із цими runtime-екшенами.
+
+Після оновлення виконайте `npm ci` в корені та повністю перезапустіть GUI
+і фонові Node.js-процеси. Патч прибирає витоки `Runtime.enable` і `pptr:`,
+але виклики в Main World залишаються спостережуваними для сторінки.
+Параметри запуску AdsPower, поведінка кліків і HTTP-автозаливи не змінюються.

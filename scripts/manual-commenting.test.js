@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import ManualCommentSessionManager from "../services/gui/ManualCommentSessionManager.js";
 import AdsBotGuiService from "../services/gui/AdsBotGuiService.js";
-import puppeteer from "puppeteer-core";
+import puppeteer from "../services/browser/puppeteer.js";
 import ProfileActivityStore from "../services/profile/ProfileActivityStore.js";
 import { BAN_TAG_ID, LOGIN_ERROR_TAG_ID, MAN_TAG_ID, WOMAN_TAG_ID } from "../config.js";
 

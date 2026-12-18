@@ -1,7 +1,7 @@
 import { config } from "dotenv";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import puppeteer from "puppeteer-core";
+import puppeteer from "../../services/browser/puppeteer.js";
 import AdsPower from "../../classes/AdsPower.js";
 import normalizeProxy from "../../services/proxy/normalizeProxy.js";
 import ProxyHttpClient from "../../services/proxy/ProxyHttpClient.js";

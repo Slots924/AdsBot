@@ -1,4 +1,4 @@
-import puppeteer from "puppeteer-core";
+import puppeteer from "../../services/browser/puppeteer.js";
 import configureFacebookAutomationWindow from "../../facebook/browser/configureFacebookAutomationWindow.js";
 import checkProfileBeforeLaunch from "./checkProfileBeforeLaunch.js";
 import checkFacebookAfterLaunch from "./checkFacebookAfterLaunch.js";

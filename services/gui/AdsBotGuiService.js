@@ -1,6 +1,6 @@
 import { isUnavailableCampaign, clearUnavailableCampaignStatistics } from "../campaigns/campaignVisibility.js";
 import AdsPower from "../../classes/AdsPower.js";
-import puppeteer from "puppeteer-core";
+import puppeteer from "../browser/puppeteer.js";
 import FacebookBackendService
     from "../../facebook/services/FacebookBackendService.js";
 import runCommentingScenario

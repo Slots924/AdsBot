@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { access, mkdtemp, readFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import puppeteer from "puppeteer-core";
+import puppeteer from "../services/browser/puppeteer.js";
 import BrowserTrace from "../services/logging/BrowserTrace.js";
 import waitForUiReady from "../facebook/browser/waitForUiReady.js";
 import { inspectTraceDom, maskTraceScreenshot } from "../facebook/browser/inspectTraceDom.js";

@@ -1,4 +1,4 @@
-import puppeteer from 'puppeteer-core';
+import puppeteer from "../services/browser/puppeteer.js";
 import AdsPower from '../classes/AdsPower.js';
 
 const URL_GAME = 'https://crm.we-can.xyz/dailies/';
